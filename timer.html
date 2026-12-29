@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Multi Timers</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="styles/timerstyles.css">
+  <link rel="stylesheet" href="styles/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="timer-body">
+
+  <!-- Header -->
+  <header>
+    <div class="nav-left-group">
+      <div class="logo-container">
+        <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="import.html">Import Meals</a>
+        <a href="discovery.html">Discover Meals</a>
+        <a id="out" href="createedit.html">Create/Edit Meals</a>
+      </nav>
+    </div>
+    <div class="right-links">
+      <a href="timer.html" class="help-link">Timer</a>
+      <a href="help.html" class="help-link">Help</a>
+    </div>
+  </header>
+
+  <div class="container d-flex flex-column align-items-center mt-4">
+
+    <h1 class="title text-center mb-3">Multi Timer</h1>
+
+    <button id="addTimerBtn" class="add-btn mb-4">
+      + Add Timer
+    </button>
+
+    <!-- Centered timer cards -->
+    <div id="timersContainer" class="w-100 d-flex flex-column align-items-center"></div>
+
+  </div>
+
+  <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"></audio>
+
+  <!-- Script -->
+  <script src="scripts/timer.js"></script>
+</body>
+
+</html>

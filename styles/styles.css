@@ -1,0 +1,565 @@
+/* ==================== GLOBAL STYLES ==================== */
+:root {
+    --primary-red: #E74C3C;
+    --accent-cream: #FFF8E6;
+    --text-dark: #2C3E50;
+    --text-light: #ECF0F1;
+    --book-paper: #FFF8E1;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: var(--accent-cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+/* ==================== HEADER & NAVIGATION ==================== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background-color: #FFF8E6;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    position: sticky;
+}
+
+.nav-left-group {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.chef-logo {
+    display: flex;
+    height: 60px;
+}
+
+nav a,
+.help-link {
+    text-decoration: none;
+    color: var(--text-dark);
+    margin-left: 20px;
+    font-weight: 600;
+}
+
+nav a:hover,
+.help-link:hover {
+    color: var(--primary-red);
+}
+
+.right-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* ==================== MAIN CONTENT LAYOUT ==================== */
+.content-container {
+    background-image: linear-gradient(#FFF2D5, #F8CECC);
+    display: flex;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    gap: 40px;
+}
+
+/* ==================== INPUT SECTION ==================== */
+.input-section {
+    flex: 1;
+    padding-right: 20px;
+}
+
+.input-section h1 {
+    font-size: 2.2em;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    margin-bottom: 30px;
+    color: #7f8c8d;
+}
+
+.input-area textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 15px;
+    border: 2px solid #BDC3C7;
+    border-radius: 8px;
+    font-size: 1.1em;
+    resize: vertical;
+    transition: border-color 0.3s;
+}
+
+.input-area textarea:focus {
+    outline: none;
+    border-color: var(--primary-red);
+}
+
+#generate-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background-color: var(--primary-red);
+    color: var(--text-light);
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#generate-button:hover {
+    background-color: #C0392B;
+}
+
+/* ==================== VISUAL BOOK SECTION ==================== */
+.visual-book-section {
+    flex: 1;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.book-image-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 80%;
+}
+
+.recipe-book {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ==================== RESULTS SECTION ==================== */
+.results-section {
+    background-color: white;
+    max-width: 1200px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+
+.results-section h2 {
+    font-size: 2em;
+    font-weight: 700;
+    margin-bottom: 10px;
+    border-bottom: 3px solid var(--primary-red);
+    display: inline-block;
+    padding-bottom: 5px;
+}
+
+/* ==================== INGREDIENT TAGS ==================== */
+#ingredient-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    min-height: 40px;
+}
+
+.ingredient-tag {
+    background-color: var(--primary-red);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ingredient-tag .remove-tag {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0;
+    margin-left: 5px;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn-primary-red {
+    background-color: var(--primary-red);
+    color: var(--text-light);
+    border: none;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+.btn-primary-red:hover {
+    background-color: #C0392B;
+    color: var(--text-light);
+    box-shadow: 0 0 12px var(--primary-red);
+}
+
+/* ==================== CARD STYLING ==================== */
+.card {
+    background-image: linear-gradient(#FFF2D5, #F8CECC);
+}
+
+.card .btn-sm {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.6rem;
+}
+
+.results-section .badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+}
+
+/* ==================== HOME PAGE MEAL CARDS ==================== */
+.clickable-meal-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px !important;
+}
+
+.clickable-meal-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+.clickable-meal-card:hover .card-text {
+    color: var(--primary-red);
+}
+
+.clickable-meal-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(231, 76, 60, 0);
+    transition: background 0.3s ease;
+    border-radius: 8px;
+}
+
+.clickable-meal-card:hover::after {
+    background: rgba(231, 76, 60, 0.05);
+}
+
+.clickable-meal-card .card-body {
+    position: relative;
+    padding-bottom: 25px !important;
+}
+
+.clickable-meal-card:hover .card-body::after {
+    bottom: 5px;
+    opacity: 1;
+}
+
+.clickable-meal-card .card-img-top {
+    transition: transform 0.3s ease;
+}
+
+.clickable-meal-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+/* ==================== BADGE STYLING ==================== */
+.badge.bg-warning {
+    font-size: 0.7em;
+    vertical-align: middle;
+}
+
+.badge.bg-info {
+    font-size: 0.7em;
+    vertical-align: middle;
+}
+
+/* ==================== MISC STYLES ==================== */
+.pro-tip {
+    background-color: #FFF8E6;
+    border-left: 4px solid var(--primary-red, #E74C3C);
+    padding: 15px;
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+
+.about-section {
+    background-color: #FFF2D5;
+}
+
+.user-meals-section {
+    background-color: var(--accent-cream);
+}
+
+/* ==================== BACKGROUND OVERRIDES ==================== */
+html body {
+    background-color: var(--accent-cream);
+    background: var(--accent-cream);
+}
+
+body.index-body {
+    background: linear-gradient(#FFF2D5, #F8CECC) !important;
+}
+
+body.discovery-body {
+    background: linear-gradient(#FFF2D5, #F8CECC) !important;
+}
+
+/* ==================== UPLOAD PAGE STYLES ==================== */
+body.upload-body {
+    background: linear-gradient(#FFF2D5, #F8CECC) !important;
+}
+
+/* Upload page specific card styles */
+.upload-body .card {
+    background-color: white;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.upload-body .card.border {
+    border-color: #dee2e6 !important;
+}
+
+/* Import/Export buttons */
+.upload-body .btn-success {
+    background-color: #28a745;
+    border-color: #28a745;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+}
+
+.upload-body .btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+.upload-body .btn-primary {
+    background-color: var(--primary-red);
+    border-color: var(--primary-red);
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+}
+
+.upload-body .btn-primary:hover {
+    background-color: #C0392B;
+    border-color: #C0392B;
+}
+
+.upload-body .btn-outline-primary {
+    color: var(--primary-red);
+    border-color: var(--primary-red);
+}
+
+.upload-body .btn-outline-primary:hover {
+    background-color: var(--primary-red);
+    border-color: var(--primary-red);
+    color: white;
+}
+
+/* Alert styling */
+.upload-body .alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.upload-body .alert-info {
+    background-color: rgba(52, 152, 219, 0.1);
+    border-left: 4px solid #3498db;
+}
+
+.upload-body .alert-light {
+    background-color: rgba(248, 249, 250, 0.8);
+}
+
+/* File input styling */
+.upload-body .form-control {
+    border: 2px solid #BDC3C7;
+    border-radius: 8px;
+    padding: 0.75rem;
+}
+
+.upload-body .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 0.25rem rgba(231, 76, 60, 0.25);
+}
+
+/* Format cards */
+.upload-body .card .card-title i {
+    font-size: 1.2rem;
+}
+
+/* Import message area */
+#importMessage {
+    min-height: 80px;
+}
+
+#importMessage .alert {
+    margin-bottom: 0;
+}
+
+/* Add to styles.css if not already present */
+.stretched-link::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: auto;
+    content: "";
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.card {
+    position: relative;
+}
+
+#userMealList {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 20px !important;
+    width: 100% !important;
+}
+
+#userMealList>* {
+    grid-column: span 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.card-img-fixed {
+    height: 150px;
+    object-fit: cover;
+    width: 100%;
+}
+
+@media (max-width: 1200px) {
+    #userMealList {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}
+
+@media (max-width: 992px) {
+    #userMealList {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+}
+
+@media (max-width: 576px) {
+    #userMealList {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Responsive design for upload page */
+@media (max-width: 768px) {
+    .upload-body .btn-lg {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+
+    .upload-body .card {
+        padding: 1.5rem !important;
+    }
+
+    .upload-body h1 {
+        font-size: 1.8rem;
+    }
+
+    .upload-body h2 {
+        font-size: 1.5rem;
+    }
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+@media (max-width: 768px) {
+    /* Only ONE @media query for mobile */
+
+    .content-container {
+        flex-direction: column;
+        margin-top: 20px;
+    }
+
+    .input-section {
+        padding-right: 0;
+    }
+
+    .visual-book-section {
+        display: none;
+    }
+
+    header {
+        flex-direction: row;
+        padding: 10px 5%;
+        flex-wrap: wrap;
+    }
+
+    .nav-left-group {
+        width: auto;
+        justify-content: flex-start;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .logo-container {
+        display: flex;
+        align-items: center;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    nav a,
+    .help-link {
+        margin-left: 0;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .help-link {
+        margin-left: auto;
+    }
+
+    body {
+        background-image: linear-gradient(#FFF2D5, #F8CECC);
+    }
+
+    .book-overlay {
+        display: none;
+    }
+}
+
+/* for very small screens */
+@media (max-width: 480px) {
+    .input-section h1 {
+        font-size: 1.8em;
+    }
+
+    #generate-button {
+        padding: 12px;
+        font-size: 1.1em;
+    }
+}

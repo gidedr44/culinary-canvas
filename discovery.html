@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Discover Meals - The Culinary Canvas</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="styles/discoverystyles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="discovery-body">
+
+  <!-- Header -->
+  <header>
+    <div class="nav-left-group">
+      <div class="logo-container">
+        <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
+      </div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="import.html">Import Meals</a>
+        <a href="discovery.html">Discover Meals</a>
+        <a href="createedit.html">Create/Edit Meals</a>
+      </nav>
+    </div>
+    <div class="right-links">
+      <a href="timer.html" class="help-link">Timer</a>
+      <a href="help.html" class="help-link">Help</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="discover-container">
+    <h1 class="page-title text-center mb-5">Discover Delicious Meals</h1>
+
+    <!-- Dislike Button -->
+    <div class="text-center mb-4">
+      <a href="delete.html" class="btn btn-warning fw-semibold px-4 py-2">
+        Dislike an Ingredient?
+      </a>
+    </div>
+
+    <!-- Recipe Cards Loaded via JavaScript -->
+    <div class="container">
+      <div class="row g-4 justify-content-center" id="recipe-container"></div>
+
+      <!-- Loading / End / Error area -->
+      <div id="loader-area" class="text-center my-4">
+        <div id="spinner" class="visually-hidden">
+          <div class="spinner-border" role="status" aria-hidden="true"></div>
+          <div>Loading...</div>
+        </div>
+        <div id="end-message" class="text-muted visually-hidden">All recipes loaded.</div>
+        <div id="error-message" class="text-danger visually-hidden"></div>
+      </div>
+
+      <!-- Sentinel (no inline styles anymore!) -->
+      <div id="scroll-sentinel"></div>
+    </div>
+  </main>
+
+  <!-- About Section -->
+  <div class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">
+      Allergies
+    </a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">
+      About
+    </a>
+  </div>
+
+  <!-- External JS -->
+  <script src="scripts/discovery.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create &amp; Edit Meals - The Culinary Canvas</title>
+    <link rel="stylesheet" href="styles/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+
+<body class="create-edit-body">
+
+    <header>
+        <div class="nav-left-group">
+            <div class="logo-container">
+                <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
+            </div>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="import.html">Import Meals</a>
+                <a href="discovery.html">Discover Meals</a>
+                <a href="createedit.html">Create/Edit Meals</a>
+            </nav>
+        </div>
+        <div class="right-links">
+            <a href="timer.html" class="help-link">Timer</a>
+            <a href="help.html" class="help-link">Help</a>
+        </div>
+    </header>
+
+    <main class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="mb-3" id="form-title">Create Your Meal</h1>
+                <p class="subtitle text-body">Fill out the form below to add a new meal to your collection.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 p-4 p-md-5 shadow-sm">
+                    <form id="createMealForm">
+                        <input type="hidden" id="mealId" value="">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="mealName" class="form-label fw-semibold">Meal Name *</label>
+                                    <input type="text" class="form-control" id="mealName"
+                                        placeholder="e.g., Spicy Chicken Tacos" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealDescription" class="form-label fw-semibold">Description</label>
+                                    <textarea class="form-control" id="mealDescription" rows="3"
+                                        placeholder="A short, tasty description of your meal..."></textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label for="mealPrepTime" class="form-label fw-semibold">Prep Time</label>
+                                            <input type="text" class="form-control" id="mealPrepTime"
+                                                placeholder="e.g., 30 mins">
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label for="mealServings" class="form-label fw-semibold">Servings</label>
+                                            <input type="text" class="form-control" id="mealServings"
+                                                placeholder="e.g., 4 servings">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label for="mealDifficulty"
+                                                class="form-label fw-semibold">Difficulty</label>
+                                            <select class="form-select" id="mealDifficulty">
+                                                <option value="">Select difficulty</option>
+                                                <option value="Easy">Easy</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="Hard">Hard</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="mb-3">
+                                            <label for="mealCuisine" class="form-label fw-semibold">Cuisine</label>
+                                            <input type="text" class="form-control" id="mealCuisine"
+                                                placeholder="e.g., Mexican, Italian">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealImage" class="form-label fw-semibold">Upload Image</label>
+                                    <input class="form-control" type="file" id="mealImage" accept="image/*">
+                                    <small class="text-muted">Current image will be kept if no new image is
+                                        selected.</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealNutrition" class="form-label fw-semibold">Nutrition Info</label>
+                                    <textarea class="form-control" id="mealNutrition" rows="3"
+                                        placeholder="e.g., Calories: 320 • Protein: 25g • Carbs: 28g • Fat: 12g"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="mealIngredients" class="form-label fw-semibold">Ingredients *</label>
+                                    <textarea class="form-control" id="mealIngredients" rows="7" placeholder="List each ingredient on a new line...
+• 2 boneless chicken breasts
+• 1 tbsp olive oil
+• 1 tsp chili powder
+• 8 small tortillas" required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealInstructions" class="form-label fw-semibold">Instructions *</label>
+                                    <textarea class="form-control" id="mealInstructions" rows="7" placeholder="List each step on a new line...
+1. Season chicken breasts with spices
+2. Heat olive oil in a skillet
+3. Cook chicken for 6-7 minutes per side
+4. Warm tortillas and assemble tacos" required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealTips" class="form-label fw-semibold">Cooking Tips</label>
+                                    <textarea class="form-control" id="mealTips" rows="3" placeholder="List helpful tips...
+• For extra spice, add sliced jalapeños
+• Use corn tortillas for gluten-free option
+• Meal prep: Cook chicken ahead of time"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mealEquipment" class="form-label fw-semibold">Equipment Needed</label>
+                                    <textarea class="form-control" id="mealEquipment" rows="2"
+                                        placeholder="e.g., Skillet, Cutting board, Knife, Mixing bowls"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" id="cancelEditBtn"
+                                    class="btn btn-outline-secondary btn-cancel-edit">Cancel Edit</button>
+                                <a href="index.html" class="btn btn-outline-secondary">Exit</a>
+                                <button type="submit" class="btn btn-primary-red" id="saveMealBtn">Save Meal</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- USER CREATED MEALS SECTION -->
+    <section class="user-meals-section">
+        <div class="container">
+            <h2 class="user-meals-title">All Your Meals</h2>
+            <p class="text-muted mb-4 text-center">Includes meals you created and imported</p>
+            <div id="userMealList" class="user-meals-grid">
+            </div>
+        </div>
+    </section>
+
+    <footer class="about-section text-center py-4">
+        <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+            class="btn btn-outline-danger px-4 py-2 fw-semibold">
+            Allergies
+        </a>
+        <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">
+            About
+        </a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
+    <script src="scripts/db.js"></script>
+    <script src="scripts/createedit.js"></script>
+</body>
+
+</html>
