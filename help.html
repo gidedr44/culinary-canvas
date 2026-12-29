@@ -2,37 +2,40 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help - The Culinary Canvas</title>
-    <link rel="stylesheet" href="styles/styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-        crossorigin="anonymous"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help - The Culinary Canvas</title>
+  <meta name="description" content="How to find, save and share recipes.">
+  <meta property="og:title" content="Help - The Culinary Canvas">
+  <meta property="og:description" content="How to find, save and share recipes.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gidedr44.github.io/culinary-canvas/images/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles/styles.css">
 </head>
 
 <body class="help-body">
 
-    <header>
-        <div class="nav-left-group">
-            <div class="logo-container">
-                <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
-            </div>
-            <nav>
-                <a href="index.html">Home</a>
-                <a href="import.html">Import Meals</a>
-                <a href="discovery.html">Discover Meals</a>
-                <a href="createedit.html">Create/Edit Meals</a>
-            </nav>
-        </div>
-        <div class="right-links">
-            <a href="timer.html" class="help-link">Timer</a>
-            <a href="help.html" class="help-link">Help</a>
-        </div>
-    </header>
+  <header>
+    <div class="nav-left-group">
+      <a href="index.html" class="logo-container">
+        <img src="images/logo.jpg" alt="The Culinary Canvas" class="chef-logo" width="60" height="60">
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="discovery.html">Discover Meals</a>
+        <a href="createedit.html">Create/Edit Meals</a>
+        <a href="import.html">Import Meals</a>
+      </nav>
+    </div>
+    <div class="right-links">
+      <a href="timer.html" class="help-link">Timer</a>
+      <a href="help.html" class="help-link">Help</a>
+    </div>
+  </header>
 
     <main class="container mt-4 mb-5">
         <div class="row">
@@ -52,12 +55,13 @@
                             the ingredients you have, separated by commas (e.g., "chicken, rice, garlic").
                         </p>
                         <p class="card-text">
-                            Click "Generate Meal Ideas," and the application will instantly show you a list of recipes
-                            you can make, like magic!
+                            Click "Generate Meal Ideas" and you'll get recipes that use them, best matches first, with a note
+                            about anything else you would need.
                         </p>
                         <p class="pro-tip mt-3">
-                            <strong>Pro-Tip:</strong> You can also create a "ban-list" for any allergies or ingredients
-                            you dislike. This will hide any recipes that contain those items.
+                            <strong>Pro-Tip:</strong> You can <a href="delete.html">block ingredients</a> you avoid, one at a time or
+                            as a group like nuts or dairy. Recipes that use them are hidden. If you have an allergy, still
+                            read the full recipe.
                         </p>
                     </div>
                 </div>
@@ -76,7 +80,8 @@
                             step-by-step instructions. You can also upload a photo.
                         </p>
                         <p class="card-text">
-                            To edit an existing meal, simply press edit and change item tags.
+                            To change a meal, press Edit under it. You can also press "Save to My Meals" on any recipe and then
+                            make it your own.
                         </p>
                     </div>
                 </div>
@@ -87,16 +92,16 @@
                     <div class="card-body">
                         <h2 class="card-title fw-semibold mb-3">3. How Our Search Works</h2>
                         <p class="card-text">
-                            Our app is smart. If you enter "flour" and "eggs," it will show you recipes for pancakes,
-                            cookies, and cake.
+                            Recipes that use the most of your ingredients come first. Among those, the ones that need the
+                            fewest extra things are at the top.
                         </p>
                         <p class="card-text">
-                            If you then add "milk," it will update the list to show recipes that use all three, like
-                            pancakes and muffins.
+                            Different names for the same thing count, so "scallions" finds spring onions and "chicken" finds
+                            chicken thighs. Small typing mistakes are fixed for you.
                         </p>
                         <p class="card-text">
-                            If no recipe matches all your ingredients, we'll show you recipes that use the *most* items
-                            from your list, helping you use up what you have.
+                            Turn on "Only meals that need nothing else" to see just the ones you can make right now. Salt,
+                            pepper, oil and water don't count.
                         </p>
                     </div>
                 </div>
@@ -108,29 +113,29 @@
                         <h2 class="card-title fw-semibold mb-3">4. Other Features</h2>
                         <p class="card-text">Keep an eye out for these helpful features as you explore:</p>
                         <ul class="list-group list-group-flush">
-                            <li class="list-group-item"><strong>Filters:</strong> Sort meals by country to try tasty and
-                                unique food around the world.</li>
-                            <li class="list-group-item"><strong>Time Limits:</strong> Find a quick 15-minute meal or a
-                                slow-cooked masterpiece.</li>
-                            <li class="list-group-item"><strong>Import Meals:</strong> Import meals using JSON files
-                                to edit and share them for other users!</li>
-                            <li class="list-group-item"><strong>Timers:</strong> Use the built-in timer
-                                to keep track of your cooking.</li>
+                            <li class="list-group-item"><strong>Discover:</strong> Search every recipe by name or ingredient, and
+                                filter by country or type.</li>
+                            <li class="list-group-item"><strong>Sharing:</strong> Copy a link to a recipe, print it, or download it
+                                as a file.</li>
+                            <li class="list-group-item"><strong>Import Meals:</strong> Load a recipe file a friend sent you, or your
+                                own backup.</li>
+                            <li class="list-group-item"><strong>Timers:</strong> Run several kitchen timers at once and name
+                                each one.</li>
                         </ul>
                     </div>
                 </div>
             </div>
         </div>
     </main>
-    <footer class="about-section text-center py-4">
-        <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
-            class="btn btn-outline-danger px-4 py-2 fw-semibold">
-            Allergies
-        </a>
-        <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">
-            About
-        </a>
-    </footer>
+
+  <footer class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">Allergies</a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">About</a>
+    <p class="small text-muted mt-3 mb-0">Recipes from <a href="https://www.themealdb.com">TheMealDB</a></p>
+  </footer>
+
+  <script src="scripts/common.js"></script>
 </body>
 
 </html>

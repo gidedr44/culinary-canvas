@@ -3,23 +3,32 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Ban Ingredients - The Culinary Canvas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Ingredients - The Culinary Canvas</title>
+  <meta name="description" content="Hide recipes that use ingredients you avoid.">
+  <meta property="og:title" content="Block Ingredients - The Culinary Canvas">
+  <meta property="og:description" content="Hide recipes that use ingredients you avoid.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gidedr44.github.io/culinary-canvas/images/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="styles/styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="block-body">
+
   <header>
     <div class="nav-left-group">
-      <div class="logo-container">
-        <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
-      </div>
-      <nav>
+      <a href="index.html" class="logo-container">
+        <img src="images/logo.jpg" alt="The Culinary Canvas" class="chef-logo" width="60" height="60">
+      </a>
+      <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="import.html">Import Meals</a>
         <a href="discovery.html">Discover Meals</a>
         <a href="createedit.html">Create/Edit Meals</a>
+        <a href="import.html">Import Meals</a>
       </nav>
     </div>
     <div class="right-links">
@@ -28,54 +37,56 @@
     </div>
   </header>
 
-  <main class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-md-8">
-        <h1 class="text-center mb-4">Ban Ingredients</h1>
-        <p class="text-center text-muted mb-4">Enter ingredients you don't want to see in recipes (separated by commas)
-        </p>
+  <main class="container py-5 narrow">
+    <h1 class="text-center mb-3">Block Ingredients</h1>
+    <p class="text-center mb-4">Recipes that use anything on this list are hidden across the site.</p>
 
-        <!-- Input Section -->
-        <div class="card shadow-sm mb-4">
-          <div class="card-body">
-            <div class="mb-3">
-              <label for="ingredientInput" class="form-label fw-semibold">Enter Ingredients:</label>
-              <textarea id="ingredientInput" class="form-control" rows="4"
-                placeholder="e.g., onions, garlic, mushrooms, cilantro..."></textarea>
-              <div class="form-text">Separate ingredients with commas</div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button id="saveButton" class="btn btn-primary flex-grow-1">Save Ban List</button>
-              <button id="clearAllButton" class="btn btn-outline-danger">Clear All</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Current Ban List -->
-        <div class="card shadow-sm">
-          <div class="card-body">
-            <h2 class="card-title mb-3">Currently Banned Ingredients</h2>
-
-            <div id="currentBanned" class="mb-3">
-              <p class="text-muted mb-0">No ingredients banned yet.</p>
-            </div>
-
-            <div id="bannedList" class="d-flex flex-wrap gap-2">
-              <!-- Banned ingredients will appear here as badges -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Back Button -->
-        <div class="text-center mt-4">
-          <a href="discovery.html" class="btn btn-outline-secondary">← Back to Discovery</a>
-        </div>
+    <form class="card border-0 shadow-sm mb-4 p-4" id="blockForm">
+      <label for="ingredientInput" class="form-label fw-semibold">Ingredients to block</label>
+      <div class="d-flex gap-2">
+        <input type="text" id="ingredientInput" class="form-control" placeholder="e.g., onions, mushrooms, cilantro" autocomplete="off">
+        <button type="submit" class="btn btn-primary-red" id="saveButton">Block</button>
       </div>
+      <div class="form-text mb-3">Separate several with commas.</div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center" id="quickBlock">
+        <span class="small fw-semibold">Whole groups:</span>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="nuts">Nuts</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="dairy">Dairy</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="gluten">Gluten</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="eggs">Eggs</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="shellfish">Shellfish</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="fish">Fish</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" data-name="pork">Pork</button>
+      </div>
+    </form>
+
+    <section class="card border-0 shadow-sm p-4">
+      <h2 class="h4 mb-3">Your Blocked List</h2>
+      <p class="text-muted mb-0" id="currentBanned">Nothing blocked yet.</p>
+      <div id="bannedList" class="d-flex flex-wrap gap-2"></div>
+      <p class="fw-semibold mt-3 mb-0" id="blockSummary" role="status"></p>
+      <div class="text-end"><button type="button" id="clearAllButton" class="btn btn-outline-danger btn-sm hidden">Clear list</button></div>
+    </section>
+
+    <p class="small mt-4 text-center">Have an allergy? This checks ingredient names only and can miss things. Always read the full recipe and
+      the labels on what you buy.</p>
+
+    <div class="text-center mt-4">
+      <a href="discovery.html" class="btn btn-outline-secondary text-body">← Back to Discover</a>
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <footer class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">Allergies</a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">About</a>
+    <p class="small text-muted mt-3 mb-0">Recipes from <a href="https://www.themealdb.com">TheMealDB</a></p>
+  </footer>
+
+  <script src="scripts/common.js"></script>
+  <script src="scripts/ingredients.js"></script>
+  <script src="scripts/recipes.js"></script>
   <script src="scripts/delete.js"></script>
 </body>
 

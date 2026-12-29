@@ -20,9 +20,15 @@
 
 .meal-info-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+    gap: 30px;
     margin-bottom: 40px;
+}
+
+.meal-side {
+    display: grid;
+    gap: 30px;
 }
 
 .info-card {
@@ -32,8 +38,9 @@
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-.info-card h3 {
-    color: var(--primary-red);
+.info-card h2 {
+    font-size: 1.4rem;
+    color: var(--dark-red);
     margin-bottom: 20px;
     border-bottom: 2px solid var(--accent-cream);
     padding-bottom: 10px;
@@ -78,9 +85,8 @@
     content: counter(step-counter);
     position: absolute;
     left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--primary-red);
+    top: 10px;
+    background: var(--dark-red);
     color: white;
     width: 30px;
     height: 30px;
@@ -101,6 +107,9 @@
 }
 
 .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     background: var(--accent-cream);
     padding: 8px 16px;
     border-radius: 20px;
@@ -116,165 +125,28 @@
     flex-wrap: wrap;
 }
 
-/* Simple dialog styles for share functionality */
-.simple-dialog {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-.simple-dialog-content {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    max-width: 500px;
-    width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.simple-dialog-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid var(--accent-cream);
-}
-
-.simple-dialog-close {
-    background: none;
-    border: none;
-    font-size: 1.8rem;
-    line-height: 1;
-    cursor: pointer;
-    color: #666;
-    padding: 0;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-}
-
-.simple-dialog-close:hover {
-    background: #f5f5f5;
-    color: #333;
-}
-
-.simple-dialog-options {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.simple-dialog-btn {
-    padding: 12px 15px;
-    border: 2px solid;
-    border-radius: 8px;
-    background: white;
-    cursor: pointer;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    transition: all 0.2s;
-}
-
-.simple-dialog-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.simple-dialog-btn[data-type="json"] {
-    border-color: #2196F3;
-    color: #2196F3;
-}
-
-.simple-dialog-btn[data-type="json"]:hover {
-    background: #2196F3;
-    color: white;
-}
-
-.simple-dialog-btn[data-type="url"] {
-    border-color: #4CAF50;
-    color: #4CAF50;
-}
-
-.simple-dialog-btn[data-type="url"]:hover {
-    background: #4CAF50;
-    color: white;
-}
-
-.simple-dialog-btn[data-type="copy"] {
-    border-color: #757575;
-    color: #757575;
-}
-
-.simple-dialog-btn[data-type="copy"]:hover {
-    background: #757575;
-    color: white;
-}
-
-.simple-dialog-result {
-    padding: 12px;
-    border-radius: 6px;
-    margin-top: 15px;
-    display: none;
-    align-items: center;
-    gap: 10px;
-}
-
-.simple-dialog-result.success {
-    background: #E8F5E9;
-    color: #2E7D32;
-    border: 1px solid #C8E6C9;
-    display: flex;
-}
-
-.simple-dialog-result.error {
-    background: #FFEBEE;
-    color: #C62828;
-    border: 1px solid #FFCDD2;
-    display: flex;
-}
-
-.simple-dialog-footer {
-    text-align: right;
-    margin-top: 20px;
-    padding-top: 15px;
-    border-top: 1px solid #eee;
-}
-
-.simple-dialog-footer-btn {
-    padding: 8px 20px;
-    background: var(--primary-red);
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.simple-dialog-footer-btn:hover {
-    background: #C0392B;
-}
-
 /* Responsive design for meal detail */
 @media (max-width: 768px) {
     .meal-info-grid {
         grid-template-columns: 1fr;
         gap: 20px;
+    }
+
+    /* One column: ingredients, then steps, then the rest */
+    .meal-side {
+        display: contents;
+    }
+
+    .info-card {
+        order: 3;
+    }
+
+    .ingredients-card {
+        order: 1;
+    }
+
+    .steps-card {
+        order: 2;
     }
 
     .meal-image {
@@ -287,7 +159,7 @@
     }
 
     .action-buttons .btn {
-        width: 200px;
+        width: 230px;
     }
 
     .meal-meta {
@@ -318,5 +190,56 @@
         width: 25px;
         height: 25px;
         font-size: 0.8em;
+    }
+}
+
+.meta-item .flag {
+    width: 24px;
+    height: 18px;
+    border-radius: 2px;
+}
+
+.keep-lines {
+    white-space: pre-line;
+}
+
+.ingredients-list a {
+    overflow-wrap: anywhere;
+}
+
+/* On paper, keep only the recipe */
+@media print {
+    header,
+    footer,
+    #backBtn,
+    .action-buttons,
+    #toast-area {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .meal-detail-container {
+        margin: 0;
+        max-width: none;
+    }
+
+    .meal-image {
+        height: 200px;
+        width: auto;
+        max-width: 100%;
+        display: block;
+        margin: 0 auto 20px;
+    }
+
+    .info-card {
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .instructions-list li {
+        break-inside: avoid;
     }
 }

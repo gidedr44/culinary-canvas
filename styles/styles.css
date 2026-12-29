@@ -1,6 +1,7 @@
 /* ==================== GLOBAL STYLES ==================== */
 :root {
     --primary-red: #E74C3C;
+    --dark-red: #C0392B;
     --accent-cream: #FFF8E6;
     --text-dark: #2C3E50;
     --text-light: #ECF0F1;
@@ -15,9 +16,13 @@
 }
 
 body {
-    background-color: var(--accent-cream);
+    background: linear-gradient(#FFF2D5, #F8CECC);
     color: var(--text-dark);
     min-height: 100vh;
+}
+
+h1 {
+    font-weight: 700;
 }
 
 /* ==================== HEADER & NAVIGATION ==================== */
@@ -25,45 +30,55 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 5%;
-    background-color: #FFF8E6;
+    gap: 10px 20px;
+    padding: 12px 5%;
+    background-color: var(--accent-cream);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-.nav-left-group {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-}
-
-.chef-logo {
-    display: flex;
-    height: 60px;
-}
-
-nav a,
-.help-link {
-    text-decoration: none;
-    color: var(--text-dark);
-    margin-left: 20px;
-    font-weight: 600;
-}
-
-nav a:hover,
-.help-link:hover {
-    color: var(--primary-red);
-}
-
+.nav-left-group,
+nav,
 .right-links {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
+}
+
+.chef-logo {
+    display: block;
+    height: 60px;
+    width: auto;
+}
+
+header nav a,
+.help-link {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 600;
+    padding: 4px 0;
+    border-bottom: 3px solid transparent;
+}
+
+header nav a:hover,
+.help-link:hover {
+    color: var(--dark-red);
+}
+
+header a[aria-current="page"] {
+    border-bottom-color: var(--primary-red);
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--text-dark);
+    outline-offset: 2px;
 }
 
 /* ==================== MAIN CONTENT LAYOUT ==================== */
 .content-container {
-    background-image: linear-gradient(#FFF2D5, #F8CECC);
     display: flex;
     max-width: 1200px;
     margin: 40px auto;
@@ -108,8 +123,8 @@ nav a:hover,
     width: 100%;
     padding: 15px;
     margin-top: 20px;
-    background-color: var(--primary-red);
-    color: var(--text-light);
+    background-color: var(--dark-red);
+    color: white;
     border: none;
     border-radius: 8px;
     font-size: 1.2em;
@@ -119,47 +134,152 @@ nav a:hover,
 }
 
 #generate-button:hover {
-    background-color: #C0392B;
+    background-color: #A93226;
 }
 
-/* ==================== VISUAL BOOK SECTION ==================== */
+/* ==================== PICTURE NEXT TO THE FORM ==================== */
 .visual-book-section {
     flex: 1;
-    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.book-image-container {
-    position: relative;
-    width: 100%;
-    padding-bottom: 80%;
-}
-
 .recipe-book {
-    position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
-    height: 100%;
+    max-width: 480px;
+    height: auto;
 }
 
 /* ==================== RESULTS SECTION ==================== */
 .results-section {
     background-color: white;
     max-width: 1200px;
-    margin: 60px auto;
-    padding: 0 20px;
+    margin: 40px auto;
+    padding: 30px 20px;
+    border-radius: 12px;
+    scroll-margin-top: 100px;
 }
 
-.results-section h2 {
-    font-size: 2em;
+.results-section .subtitle {
+    margin-bottom: 20px;
+}
+
+.results-section h2,
+.section-title {
+    font-size: 1.7rem;
     font-weight: 700;
-    margin-bottom: 10px;
+    margin-bottom: 16px;
     border-bottom: 3px solid var(--primary-red);
     display: inline-block;
     padding-bottom: 5px;
+}
+
+.section-title:focus {
+    outline: none;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+#country-section {
+    scroll-margin-top: 110px;
+}
+
+/* ==================== COUNTRY TILES ==================== */
+.country-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    padding: 14px 8px;
+    background: white;
+    color: var(--text-dark);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.country-tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.country-tile[aria-pressed="true"] {
+    border-color: var(--primary-red);
+}
+
+.flag {
+    width: 44px;
+    height: 33px;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.country-tile .flag {
+    margin-bottom: 6px;
+}
+
+.flag-none {
+    box-shadow: none;
+    font-size: 26px;
+    line-height: 33px;
+    text-align: center;
+}
+
+/* ==================== DISCOVER ==================== */
+.discover-container {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 20px;
+}
+
+.page-title {
+    font-weight: 700;
+    font-size: 2.2rem;
+    margin-bottom: 24px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.filters label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.result-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 31px;
+    margin: 14px 0;
+    font-weight: 600;
+}
+
+#scroll-sentinel {
+    height: 1px;
+}
+
+.narrow {
+    max-width: 760px;
 }
 
 /* ==================== INGREDIENT TAGS ==================== */
@@ -167,12 +287,11 @@ nav a:hover,
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 10px;
-    min-height: 40px;
+    margin: 10px 0;
 }
 
 .ingredient-tag {
-    background-color: var(--primary-red);
+    background-color: var(--dark-red);
     color: white;
     padding: 4px 12px;
     border-radius: 20px;
@@ -195,18 +314,18 @@ nav a:hover,
 
 /* ==================== BUTTONS ==================== */
 .btn-primary-red {
-    background-color: var(--primary-red);
-    color: var(--text-light);
+    background-color: var(--dark-red);
+    color: white;
     border: none;
     padding: 10px 25px;
     font-weight: 600;
     transition: background-color 0.3s, box-shadow 0.3s;
 }
 
-.btn-primary-red:hover {
-    background-color: #C0392B;
-    color: var(--text-light);
-    box-shadow: 0 0 12px var(--primary-red);
+.btn-primary-red:hover,
+.btn-primary-red:disabled {
+    background-color: #A93226;
+    color: white;
 }
 
 /* ==================== CARD STYLING ==================== */
@@ -224,13 +343,13 @@ nav a:hover,
     padding: 0.25rem 0.5rem;
 }
 
-/* ==================== HOME PAGE MEAL CARDS ==================== */
+/* ==================== MEAL CARDS ==================== */
 .clickable-meal-card {
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
+    color: var(--text-dark);
+    text-decoration: none;
     overflow: hidden;
-    border-radius: 8px !important;
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .clickable-meal-card:hover {
@@ -239,41 +358,18 @@ nav a:hover,
 }
 
 .clickable-meal-card:hover .card-text {
-    color: var(--primary-red);
-}
-
-.clickable-meal-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(231, 76, 60, 0);
-    transition: background 0.3s ease;
-    border-radius: 8px;
-}
-
-.clickable-meal-card:hover::after {
-    background: rgba(231, 76, 60, 0.05);
-}
-
-.clickable-meal-card .card-body {
-    position: relative;
-    padding-bottom: 25px !important;
-}
-
-.clickable-meal-card:hover .card-body::after {
-    bottom: 5px;
-    opacity: 1;
+    color: var(--dark-red);
 }
 
 .clickable-meal-card .card-img-top {
-    transition: transform 0.3s ease;
+    height: 180px;
+    object-fit: cover;
+    background: #f3e3d3;
 }
 
-.clickable-meal-card:hover .card-img-top {
-    transform: scale(1.05);
+.clickable-meal-card .badge {
+    white-space: normal;
+    text-align: left;
 }
 
 /* ==================== BADGE STYLING ==================== */
@@ -301,131 +397,25 @@ nav a:hover,
 }
 
 .user-meals-section {
+    padding: 32px 0;
     background-color: var(--accent-cream);
-}
-
-/* ==================== BACKGROUND OVERRIDES ==================== */
-html body {
-    background-color: var(--accent-cream);
-    background: var(--accent-cream);
-}
-
-body.index-body {
-    background: linear-gradient(#FFF2D5, #F8CECC) !important;
-}
-
-body.discovery-body {
-    background: linear-gradient(#FFF2D5, #F8CECC) !important;
-}
-
-/* ==================== UPLOAD PAGE STYLES ==================== */
-body.upload-body {
-    background: linear-gradient(#FFF2D5, #F8CECC) !important;
-}
-
-/* Upload page specific card styles */
-.upload-body .card {
-    background-color: white;
-    border-radius: 12px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.upload-body .card.border {
-    border-color: #dee2e6 !important;
-}
-
-/* Import/Export buttons */
-.upload-body .btn-success {
-    background-color: #28a745;
-    border-color: #28a745;
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-}
-
-.upload-body .btn-success:hover {
-    background-color: #218838;
-    border-color: #1e7e34;
-}
-
-.upload-body .btn-primary {
-    background-color: var(--primary-red);
-    border-color: var(--primary-red);
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-}
-
-.upload-body .btn-primary:hover {
-    background-color: #C0392B;
-    border-color: #C0392B;
-}
-
-.upload-body .btn-outline-primary {
-    color: var(--primary-red);
-    border-color: var(--primary-red);
-}
-
-.upload-body .btn-outline-primary:hover {
-    background-color: var(--primary-red);
-    border-color: var(--primary-red);
-    color: white;
-}
-
-/* Alert styling */
-.upload-body .alert {
-    border-radius: 8px;
-    border: none;
-}
-
-.upload-body .alert-info {
-    background-color: rgba(52, 152, 219, 0.1);
-    border-left: 4px solid #3498db;
-}
-
-.upload-body .alert-light {
-    background-color: rgba(248, 249, 250, 0.8);
-}
-
-/* File input styling */
-.upload-body .form-control {
-    border: 2px solid #BDC3C7;
-    border-radius: 8px;
-    padding: 0.75rem;
-}
-
-.upload-body .form-control:focus {
-    border-color: var(--primary-red);
-    box-shadow: 0 0 0 0.25rem rgba(231, 76, 60, 0.25);
-}
-
-/* Format cards */
-.upload-body .card .card-title i {
-    font-size: 1.2rem;
 }
 
 /* Import message area */
-#importMessage {
-    min-height: 80px;
-}
-
 #importMessage .alert {
     margin-bottom: 0;
 }
 
-/* Add to styles.css if not already present */
-.stretched-link::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 1;
-    pointer-events: auto;
-    content: "";
-    background-color: rgba(0, 0, 0, 0);
+#userMealList .empty-meals {
+    grid-column: 1 / -1 !important;
 }
 
-.card {
-    position: relative;
+#toast-area {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    z-index: 1100;
+    max-width: 300px;
 }
 
 #userMealList {
@@ -470,96 +460,97 @@ body.upload-body {
     }
 }
 
-/* Responsive design for upload page */
-@media (max-width: 768px) {
-    .upload-body .btn-lg {
-        padding: 0.5rem 1rem;
-        font-size: 1rem;
+/* ==================== RESPONSIVE DESIGN ==================== */
+@media (max-width: 992px) {
+    .filters {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .upload-body .card {
-        padding: 1.5rem !important;
+    .filter-search {
+        grid-column: 1 / -1;
     }
 
-    .upload-body h1 {
-        font-size: 1.8rem;
-    }
-
-    .upload-body h2 {
-        font-size: 1.5rem;
+    .filters .btn {
+        grid-column: 1 / -1;
     }
 }
 
-/* ==================== RESPONSIVE DESIGN ==================== */
 @media (max-width: 768px) {
-    /* Only ONE @media query for mobile */
+    header {
+        flex-wrap: wrap;
+        padding: 8px 4%;
+        position: static;
+    }
+
+    .nav-left-group {
+        gap: 12px;
+        width: 100%;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        gap: 2px 16px;
+    }
+
+    nav a,
+    .help-link {
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
+
+    .right-links {
+        position: absolute;
+        right: 4%;
+        top: 8px;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+    }
 
     .content-container {
         flex-direction: column;
-        margin-top: 20px;
+        margin: 20px auto;
     }
 
     .input-section {
         padding-right: 0;
     }
 
+    .input-section h1,
+    .page-title {
+        font-size: 1.7rem;
+    }
+
+    .input-area textarea {
+        min-height: 110px;
+    }
+
     .visual-book-section {
         display: none;
     }
 
-    header {
-        flex-direction: row;
-        padding: 10px 5%;
-        flex-wrap: wrap;
+    .results-section h2,
+    .section-title {
+        font-size: 1.35rem;
     }
 
-    .nav-left-group {
-        width: auto;
-        justify-content: flex-start;
-        gap: 15px;
-        flex-wrap: wrap;
+    .results-section,
+    #country-section {
+        scroll-margin-top: 16px;
     }
 
-    .logo-container {
-        display: flex;
-        align-items: center;
+    .clickable-meal-card .card-img-top {
+        height: 140px;
     }
 
-    nav {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        gap: 10px;
-    }
-
-    nav a,
-    .help-link {
-        margin-left: 0;
-        font-size: 0.9rem;
-        white-space: nowrap;
-    }
-
-    .help-link {
-        margin-left: auto;
-    }
-
-    body {
-        background-image: linear-gradient(#FFF2D5, #F8CECC);
-    }
-
-    .book-overlay {
-        display: none;
+    #toast-area {
+        top: 16px;
     }
 }
 
-/* for very small screens */
-@media (max-width: 480px) {
-    .input-section h1 {
-        font-size: 1.8em;
-    }
-
-    #generate-button {
-        padding: 12px;
-        font-size: 1.1em;
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

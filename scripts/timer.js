@@ -1,299 +1,208 @@
-// javaScript/timer.js
-let timerIdCounter = 0;
-const alarm = document.getElementById("alarmSound");
+// timer.js - Several kitchen timers at once
+//
+// Each timer remembers the time it will finish instead of counting ticks, so it stays right
+// when the tab is in the background or the page is closed and opened again.
 
-// Global registry of timer controls for each card (keyed by card.id)
-const timerControls = new Map();
+const STORAGE_KEY = 'kitchenTimers';
+const CIRCLE_LENGTH = 628;
 
-document.getElementById("addTimerBtn").addEventListener("click", createTimer);
+const container = document.getElementById('timersContainer');
+const alarm = document.getElementById('alarmSound');
+const doneDialog = document.getElementById('doneDialog');
+const doneText = document.getElementById('doneText');
 
-// Create a reusable non-blocking modal
-function createModal() {
-  const modal = document.createElement("div");
-  modal.id = "timer-done-modal";
-  modal.style.position = "fixed";
-  modal.style.left = "0";
-  modal.style.top = "0";
-  modal.style.width = "100%";
-  modal.style.height = "100%";
-  modal.style.display = "flex";
-  modal.style.alignItems = "center";
-  modal.style.justifyContent = "center";
-  modal.style.backgroundColor = "rgba(0,0,0,0.4)";
-  modal.style.zIndex = "9999";
-  modal.style.visibility = "hidden";
+// Each timer: { id, name, total, left, endsAt }. endsAt is null unless it is running.
+let timers = [];
+const finished = [];
 
-  modal.innerHTML = `
-    <div style="background:#fff;padding:20px;border-radius:8px;min-width:260px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.2);">
-      <p style="margin:0 0 12px;font-weight:600">Timer is done!</p>
-      <div style="display:flex;gap:8px;justify-content:center;">
-        <button id="modal-ok-btn" style="padding:8px 14px;border-radius:6px;border:1px solid #ccc;background:#f5f5f5;cursor:pointer">OK</button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  return {
-    el: modal,
-    show() { modal.style.visibility = "visible"; },
-    hide() { modal.style.visibility = "hidden"; }
-  };
-}
-const doneModal = createModal();
-
-function createTimer() {
-  const id = timerIdCounter++;
-  const container = document.getElementById("timersContainer");
-
-  const card = document.createElement("div");
-  card.className = "timer-card";
-  card.id = `timer-${id}`;
-
-  card.innerHTML = `
-    <div class="wheel-container">
-      <div>
-        <label for="hours-${id}">Hours</label>
-        <select id="hours-${id}" class="ios-wheel hours"></select>
-      </div>
-      <div>
-        <label for="minutes-${id}">Minutes</label>
-        <select id="minutes-${id}" class="ios-wheel minutes"></select>
-      </div>
-      <div>
-        <label for="seconds-${id}">Seconds</label>
-        <select id="seconds-${id}" class="ios-wheel seconds"></select>
-      </div>
-    </div>
-
-    <div class="circle-container">
-      <svg width="220" height="220">
-        <circle cx="110" cy="110" r="100" class="bg-circle"></circle>
-        <circle cx="110" cy="110" r="100" class="progress-circle"></circle>
-      </svg>
-      <div class="circle-text">00:00:00</div>
-    </div>
-
-    <div class="button-group">
-      <button class="timer-btn start">Start</button>
-      <button class="timer-btn stop">Stop</button>
-      <button class="timer-btn reset">Reset</button>
-      <button class="timer-btn remove-btn remove">Delete</button>
-    </div>
-  `;
-
-  container.appendChild(card);
-
-  // Populate wheels
-  const hours = card.querySelector(".hours");
-  const minutes = card.querySelector(".minutes");
-  const seconds = card.querySelector(".seconds");
-
-  for (let i = 0; i <= 23; i++)
-    hours.innerHTML += `<option value="${i}">${i}</option>`;
-  for (let i = 0; i <= 59; i++) {
-    minutes.innerHTML += `<option value="${i}">${i}</option>`;
-    seconds.innerHTML += `<option value="${i}">${i}</option>`;
-  }
-
-  setupTimerLogic(card);
+function loadTimers() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved.filter(timer => Number.isFinite(timer?.total) && Number.isFinite(timer?.left)) : [];
+    } catch {
+        return [];
+    }
 }
 
-function setupTimerLogic(card) {
-  let timer = null;          // interval id
-  let total = 0;             // remaining seconds
-  let original = 0;          // original seconds (for progress)
-  let paused = false;        // paused state (manual pause or after modal)
-  let wasRunningBeforeModal = false; // helper for resume after modal
+function saveTimers() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(timers));
+}
 
-  const display = card.querySelector(".circle-text");
-  const progressCircle = card.querySelector(".progress-circle");
+function secondsLeft(timer) {
+    return timer.endsAt ? Math.max(0, Math.ceil((timer.endsAt - Date.now()) / 1000)) : timer.left;
+}
 
-  const startBtn = card.querySelector(".start");
-  const stopBtn = card.querySelector(".stop");
-  const resetBtn = card.querySelector(".reset");
-  const deleteBtn = card.querySelector(".remove");
+function format(seconds) {
+    return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
+        .map(part => String(part).padStart(2, '0')).join(':');
+}
 
-  const DASH = 628;
+const timerName = timer => timer.name || `Timer ${timers.indexOf(timer) + 1}`;
 
-  function updateCircle() {
-    // avoid division by zero
-    if (!original || original <= 0) {
-      progressCircle.style.strokeDashoffset = DASH;
-      return;
-    }
-    // clamp between 0 and DASH
-    const ratio = Math.max(0, Math.min(1, total / original));
-    progressCircle.style.strokeDashoffset = DASH * ratio;
-  }
+// ========== CARDS ==========
+function options(max, selected) {
+    return Array.from({ length: max + 1 }, (_, i) => `<option ${i === selected ? 'selected' : ''}>${i}</option>`).join('');
+}
 
-  function stopAlarm() {
-    if (!alarm) return;
-    alarm.pause();
-    alarm.currentTime = 0;
-  }
+function addCard(timer) {
+    const { id, total } = timer;
+    const card = document.createElement('div');
+    card.className = 'timer-card';
+    card.id = `timer-${id}`;
+    card.innerHTML = `
+        <input class="form-control timer-name" type="text" maxlength="40" aria-label="Timer name"
+               placeholder="What's cooking? (optional)" value="${escapeHtml(timer.name)}">
 
-  function start() {
-    stopAlarm();
+        <div class="wheel-container">
+            <div>
+                <label for="hours-${id}">Hours</label>
+                <select id="hours-${id}" class="form-select hours">${options(23, Math.floor(total / 3600))}</select>
+            </div>
+            <div>
+                <label for="minutes-${id}">Minutes</label>
+                <select id="minutes-${id}" class="form-select minutes">${options(59, Math.floor((total % 3600) / 60))}</select>
+            </div>
+            <div>
+                <label for="seconds-${id}">Seconds</label>
+                <select id="seconds-${id}" class="form-select seconds">${options(59, total % 60)}</select>
+            </div>
+        </div>
 
-    if (timer) return; // already running
+        <div class="circle-container">
+            <svg width="220" height="220" aria-hidden="true">
+                <circle cx="110" cy="110" r="100" class="bg-circle"></circle>
+                <circle cx="110" cy="110" r="100" class="progress-circle"></circle>
+            </svg>
+            <div class="circle-text" role="timer"></div>
+        </div>
 
-    // Starting fresh (not resuming)
-    if (!paused) {
-      const h = +card.querySelector(".hours").value;
-      const m = +card.querySelector(".minutes").value;
-      const s = +card.querySelector(".seconds").value;
+        <div class="button-group">
+            <button type="button" class="timer-btn start"></button>
+            <button type="button" class="timer-btn reset">Reset</button>
+            <button type="button" class="timer-btn remove-btn remove">Delete</button>
+        </div>
+    `;
+    container.appendChild(card);
 
-      total = h * 3600 + m * 60 + s;
-      original = total;
-
-      if (total <= 0) return;
-
-      display.textContent = format(total);
-      updateCircle();
-    }
-
-    paused = false;
-    stopBtn.textContent = "Stop";
-
-    timer = setInterval(() => {
-      // if paused (global modal) we shouldn't decrement; but we handle pauses with clearInterval,
-      // so this callback only runs when actually active.
-      total--;
-      if (total < 0) total = 0;
-
-      display.textContent = format(total);
-      updateCircle();
-
-      if (total <= 0) finish();
-    }, 1000);
-  }
-
-  function pauseInternal() {
-    // Pause this timer (clear interval but keep 'paused' true so resume works)
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-    paused = true;
-    stopBtn.textContent = "Resume";
-  }
-
-  function stopOrResume() {
-    // Pause (manual)
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-      paused = true;
-      stopBtn.textContent = "Resume";
-      stopAlarm();
-      return;
-    }
-
-    // Resume
-    if (paused) {
-      start();
-    }
-  }
-
-  function reset() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-
-    paused = false;
-    stopBtn.textContent = "Stop";
-
-    stopAlarm();
-
-    total = original;
-    display.textContent = format(original);
-    updateCircle();
-  }
-
-  // When a timer finishes:
-  function finish() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-    paused = false;
-    stopBtn.textContent = "Stop";
-
-    // show final state
-    total = 0;
-    display.textContent = "00:00:00";
-    progressCircle.style.strokeDashoffset = DASH;
-
-    stopAlarm();
-    alarm.play();
-
-    // === PAUSE other running timers and record which to resume ===
-    const toResume = [];
-    timerControls.forEach((controls, key) => {
-      if (key === card.id) return; // skip this finished timer
-      // if controls.isRunning() is true, pause it and mark to resume later
-      if (controls.isRunning && controls.isRunning()) {
-        controls.pause();
-        toResume.push(key);
-      }
+    card.querySelector('.timer-name').addEventListener('input', event => {
+        timer.name = event.target.value.trim();
+        saveTimers();
     });
 
-    // Show non-blocking modal. When dismissed, resume those timers that were running.
-    doneModal.show();
+    card.querySelector('.wheel-container').addEventListener('change', () => {
+        const value = part => Number(card.querySelector(`.${part}`).value);
+        timer.total = value('hours') * 3600 + value('minutes') * 60 + value('seconds');
+        timer.left = timer.total;
+        update(timer);
+    });
 
-    const okBtn = document.getElementById("modal-ok-btn");
-    // ensure we only attach one listener at a time
-    const handler = () => {
-      doneModal.hide();
-      stopAlarm();
-      // resume previously-running timers
-      toResume.forEach(key => {
-        const controls = timerControls.get(key);
-        if (controls && controls.resume) controls.resume();
-      });
-      okBtn.removeEventListener("click", handler);
+    card.querySelector('.start').addEventListener('click', () => {
+        if (timer.endsAt) {
+            timer.left = secondsLeft(timer);
+            timer.endsAt = null;
+        } else {
+            if (timer.left <= 0) timer.left = timer.total;
+            timer.endsAt = Date.now() + timer.left * 1000;
+            unlockAlarm();
+        }
+        update(timer);
+    });
+
+    card.querySelector('.reset').addEventListener('click', () => {
+        timer.endsAt = null;
+        timer.left = timer.total;
+        update(timer);
+    });
+
+    card.querySelector('.remove').addEventListener('click', () => {
+        timers = timers.filter(other => other !== timer);
+        card.remove();
+        saveTimers();
+    });
+
+    draw(timer);
+}
+
+function draw(timer) {
+    const card = document.getElementById(`timer-${timer.id}`);
+    const left = secondsLeft(timer);
+    const running = Boolean(timer.endsAt);
+    const paused = !running && left > 0 && left < timer.total;
+
+    card.querySelector('.circle-text').textContent = format(left);
+    card.querySelector('.progress-circle').style.strokeDashoffset = timer.total ? CIRCLE_LENGTH * (1 - left / timer.total) : CIRCLE_LENGTH;
+    const start = card.querySelector('.start');
+    start.textContent = running ? 'Pause' : paused ? 'Resume' : 'Start';
+    start.disabled = timer.total === 0;
+    card.querySelectorAll('select').forEach(select => { select.disabled = running || paused; });
+}
+
+function update(timer) {
+    draw(timer);
+    saveTimers();
+}
+
+// ========== FINISHING ==========
+// Browsers only allow sound after a click, so get the alarm ready when a timer starts
+function unlockAlarm() {
+    if (!alarm.paused) return;
+    alarm.muted = true;
+    alarm.play().then(() => {
+        if (!finished.length) alarm.pause();
+        alarm.currentTime = 0;
+    }).catch(() => { }).finally(() => { alarm.muted = false; });
+}
+
+function finish(timer) {
+    timer.endsAt = null;
+    timer.left = 0;
+    update(timer);
+
+    // Other timers keep running while this message is open
+    finished.push(timerName(timer));
+    doneText.textContent = finished.length === 1 ? `${finished[0]} is done!` : `Done: ${finished.join(', ')}`;
+    document.title = '⏰ Timer done!';
+    if (!doneDialog.open) doneDialog.showModal();
+    alarm.currentTime = 0;
+    alarm.play().catch(() => { });
+}
+
+doneDialog.addEventListener('close', () => {
+    finished.length = 0;
+    alarm.pause();
+    alarm.currentTime = 0;
+    document.title = 'Timers - The Culinary Canvas';
+});
+
+function tick() {
+    timers.filter(timer => timer.endsAt).forEach(timer => {
+        if (secondsLeft(timer) <= 0) finish(timer);
+        else draw(timer);
+    });
+}
+
+// ========== START ==========
+function createTimer(minutes = 0) {
+    const timer = {
+        id: Math.max(-1, ...timers.map(other => other.id)) + 1,
+        name: '',
+        total: minutes * 60,
+        left: minutes * 60,
+        endsAt: null
     };
-    okBtn.addEventListener("click", handler);
-  }
-
-  // register controls for this card in the global map
-  timerControls.set(card.id, {
-    pause: () => {
-      // pause but remember state
-      wasRunningBeforeModal = !!timer;
-      pauseInternal();
-    },
-    resume: () => {
-      // resume only if it was running previously (so we don't start timers that were stopped earlier)
-      if (wasRunningBeforeModal) {
-        start();
-      }
-      wasRunningBeforeModal = false;
-    },
-    isRunning: () => !!timer
-  });
-
-  // Attach listeners
-  startBtn.addEventListener("click", start);
-  stopBtn.addEventListener("click", stopOrResume);
-  resetBtn.addEventListener("click", reset);
-
-  deleteBtn.addEventListener("click", () => {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-    stopAlarm();
-    timerControls.delete(card.id);
-    card.remove();
-  });
+    timers.push(timer);
+    addCard(timer);
+    saveTimers();
+    return timer;
 }
 
-function format(sec) {
-  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-  const s = String(sec % 60).padStart(2, "0");
-  return `${h}:${m}:${s}`;
-}
+document.getElementById('addTimerBtn').addEventListener('click', () => {
+    const timer = createTimer();
+    document.getElementById(`timer-${timer.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+timers = loadTimers().map((timer, i) => ({ ...timer, id: i, name: String(timer.name || '') }));
+timers.forEach(addCard);
+if (!timers.length) createTimer(10);
+tick();
+setInterval(tick, 250);

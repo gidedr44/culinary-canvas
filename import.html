@@ -2,40 +2,48 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imported Meals - The Culinary Canvas</title>
-    <link rel="stylesheet" href="styles/styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Meals - The Culinary Canvas</title>
+  <meta name="description" content="Bring recipes in from JSON files.">
+  <meta property="og:title" content="Import Meals - The Culinary Canvas">
+  <meta property="og:description" content="Bring recipes in from JSON files.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gidedr44.github.io/culinary-canvas/images/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="styles/styles.css">
 </head>
 
 <body class="import-body">
-    <header>
-        <div class="nav-left-group">
-            <div class="logo-container">
-                <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
-            </div>
-            <nav>
-                <a href="index.html">Home</a>
-                <a href="import.html">Import Meals</a>
-                <a href="discovery.html">Discover Meals</a>
-                <a href="createedit.html">Create/Edit Meals</a>
-            </nav>
-        </div>
-        <div class="right-links">
-            <a href="timer.html" class="help-link">Timer</a>
-            <a href="help.html" class="help-link">Help</a>
-        </div>
-    </header>
+
+  <header>
+    <div class="nav-left-group">
+      <a href="index.html" class="logo-container">
+        <img src="images/logo.jpg" alt="The Culinary Canvas" class="chef-logo" width="60" height="60">
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="discovery.html">Discover Meals</a>
+        <a href="createedit.html">Create/Edit Meals</a>
+        <a href="import.html">Import Meals</a>
+      </nav>
+    </div>
+    <div class="right-links">
+      <a href="timer.html" class="help-link">Timer</a>
+      <a href="help.html" class="help-link">Help</a>
+    </div>
+  </header>
 
     <main class="container mt-4 mb-5">
         <div class="row">
             <div class="col-12">
                 <h1 class="mb-3">Import Meals</h1>
-                <p class="subtitle text-body">Upload JSON files to import meals. Imported meals will appear in your
-                    "Your Created Meals" section on the Create/Edit page.</p>
+                <p class="subtitle text-body">Add meals from JSON files. They also show up under "All Your Meals" on the
+                    <a href="createedit.html">Create/Edit</a> page.</p>
             </div>
         </div>
 
@@ -47,7 +55,7 @@
 
                     <div class="alert alert-info mb-4">
                         <i class="bi bi-info-circle me-2"></i>
-                        <strong>Supported formats:</strong> TheMealDB JSON, app backup files, or custom meal JSON
+                        <strong>Supported formats:</strong> recipes downloaded from this site, backups from the Create/Edit page, and TheMealDB JSON
                     </div>
 
                     <div class="mb-4">
@@ -57,7 +65,7 @@
                     </div>
 
                     <div class="d-grid gap-2">
-                        <button type="button" id="importJsonBtn" class="btn btn-success btn-lg">
+                        <button type="button" id="importJsonBtn" class="btn btn-primary-red btn-lg">
                             <i class="bi bi-upload"></i> Import Selected Files
                         </button>
                     </div>
@@ -71,20 +79,14 @@
         <div class="row">
             <div class="col-12">
                 <div class="card border-0 shadow-sm p-4">
-                    <h2 class="mb-4"><i class="bi bi-collection me-2"></i>Your Imported Meals</h2>
+                    <h2 class="mb-4"><i class="bi bi-collection me-2"></i>Your Imported and Saved Meals</h2>
 
                     <div id="importedMealsList" class="row g-3">
-                        <div class="col-12 text-center py-4">
-                            <div class="alert alert-light">
-                                <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
-                                <p class="mt-3">No imported meals yet. Upload some JSON files above!</p>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="mt-3 text-end">
-                        <button type="button" id="clearImportedBtn" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-trash"></i> Clear All Imported
+                        <button type="button" id="clearImportedBtn" class="btn btn-outline-danger btn-sm hidden">
+                            <i class="bi bi-trash"></i> Remove All
                         </button>
                     </div>
                 </div>
@@ -92,19 +94,18 @@
         </div>
     </main>
 
-    <footer class="about-section text-center py-4">
-        <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
-            class="btn btn-outline-danger px-4 py-2 fw-semibold">
-            Allergies
-        </a>
-        <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">
-            About
-        </a>
-    </footer>
+  <footer class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">Allergies</a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">About</a>
+    <p class="small text-muted mt-3 mb-0">Recipes from <a href="https://www.themealdb.com">TheMealDB</a></p>
+  </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
-    <script src="scripts/import.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js"></script>
+  <script src="scripts/db.js"></script>
+  <script src="scripts/common.js"></script>
+  <script src="scripts/recipes.js"></script>
+  <script src="scripts/import.js"></script>
 </body>
 
 </html>

@@ -1,227 +1,113 @@
-// javaScript/discovery.js
-let currentLetterIndex = 0;
-const alphabet = "abcdefghijklmnopqrstuvwxyz".split("");
-let loading = false;
-let scrollThrottle = false;
-
-// -------------------------------
-// FETCH ALL MEALS BY LETTER
-// -------------------------------
-async function fetchMeals(letter) {
-  try {
-    const res = await fetch(`https://www.themealdb.com/api/json/v2/1/search.php?f=${letter}`);
-
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
-    }
-
-    const data = await res.json();
-    return data.meals || [];
-  } catch (error) {
-    console.error(`Error fetching meals for letter ${letter}:`, error);
-    return [];
-  }
-}
-
-// -------------------------------
-// BANNED INGREDIENT SYSTEM
-// -------------------------------
-function getBannedIngredients() {
-  return JSON.parse(localStorage.getItem("bannedIngredients") || "[]");
-}
-
-function recipeUsesBannedIngredient(recipe) {
-  const banned = getBannedIngredients();
-
-  // Check if recipe object exists
-  if (!recipe) return false;
-
-  // For TheMealDB API meals
-  if (recipe.idMeal || recipe.strMeal) {
-    for (let i = 1; i <= 20; i++) {
-      const ingredient = recipe[`strIngredient${i}`];
-      if (ingredient && banned.includes(ingredient.trim().toLowerCase())) {
-        console.log(`Blocked "${recipe.strMeal}" - contains banned ingredient: ${ingredient}`);
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
-// -------------------------------
-// CREATE CARD HTML
-// -------------------------------
-function createCard(meal) {
-  return `
-    <div class="col-6 col-md-4 col-lg-3">
-      <div class="card recipe-card border-0 shadow-sm h-100 clickable-meal-card"
-           data-meal-id="${meal.idMeal}"
-           data-meal-name="${meal.strMeal}"
-           data-meal-thumb="${meal.strMealThumb}"
-           data-meal-area="${meal.strArea}"
-           data-meal-category="${meal.strCategory}">
-        <img src="${meal.strMealThumb}" class="card-img-top rounded-top" alt="${meal.strMeal}"
-             style="height: 180px; object-fit: cover;">
-        <div class="card-body text-center d-flex flex-column">
-          <h2 class="card-title fw-semibold">${meal.strMeal}</h2>
-          <small class="text-muted mt-auto">${meal.strArea} • ${meal.strCategory}</small>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-// -------------------------------
-// MEAL CARD CLICK HANDLER
-// -------------------------------
-function setupCardClickListeners() {
-  document.querySelectorAll('.clickable-meal-card').forEach(card => {
-    card.addEventListener('click', function () {
-      const mealId = this.getAttribute('data-meal-id');
-      const mealName = this.getAttribute('data-meal-name');
-      const mealThumb = this.getAttribute('data-meal-thumb');
-      const mealArea = this.getAttribute('data-meal-area');
-      const mealCategory = this.getAttribute('data-meal-category');
-
-      if (mealId) {
-        const mealData = {
-          id: mealId,
-          name: mealName,
-          imageUrl: mealThumb,
-          area: mealArea,
-          category: mealCategory,
-          source: 'themealdb'
-        };
-
-        localStorage.setItem('selectedMeal', JSON.stringify(mealData));
-        window.location.href = `mealdetail.html?id=${mealId}&source=themealdb&from=discovery`;
-      }
-    });
-  });
-}
-
-// -------------------------------
-// LOAD MORE MEALS WITH FILTERING
-// -------------------------------
-async function loadMoreMeals() {
-  if (loading || currentLetterIndex >= alphabet.length) return;
-
-  loading = true;
-
-  document.getElementById("spinner")?.classList.remove("visually-hidden");
-  document.getElementById("error-message")?.classList.add("visually-hidden");
-
-  const letter = alphabet[currentLetterIndex];
-  console.log(`Loading meals for letter: ${letter}`);
-
-  try {
-    const meals = await fetchMeals(letter);
-    const container = document.getElementById("recipe-container");
-
-    let displayedCount = 0;
-
-    if (meals && meals.length > 0) {
-      meals.forEach(meal => {
-        // FILTER BANNED INGREDIENTS
-        if (recipeUsesBannedIngredient(meal)) {
-          console.log(`Filtered out: ${meal.strMeal} (contains banned ingredient)`);
-          return; // skip this meal
-        }
-
-        container.innerHTML += createCard(meal);
-        displayedCount++;
-      });
-
-      console.log(`Loaded ${displayedCount}/${meals.length} meals for letter ${letter} (${meals.length - displayedCount} filtered)`);
-
-      if (displayedCount > 0) {
-        setTimeout(() => setupCardClickListeners(), 100);
-      }
-    } else {
-      console.log(`No meals found for letter: ${letter}`);
-    }
-
-    currentLetterIndex++;
-
-    if (currentLetterIndex >= alphabet.length) {
-      document.getElementById("end-message")?.classList.remove("visually-hidden");
-      console.log("All letters processed");
-    }
-
-  } catch (error) {
-    console.error("Error loading meals:", error);
-    const errorEl = document.getElementById("error-message");
-    if (errorEl) {
-      errorEl.textContent = `Error: ${error.message}`;
-      errorEl.classList.remove("visually-hidden");
-    }
-  }
-
-  document.getElementById("spinner")?.classList.add("visually-hidden");
-
-  setTimeout(() => {
-    loading = false;
-  }, 1000);
-}
-
-// -------------------------------
-// INITIAL LOAD
-// -------------------------------
+// discovery.js - Search, filter and browse every recipe
 document.addEventListener('DOMContentLoaded', () => {
-  console.log("DOM loaded, starting meal loading...");
-  loadMoreMeals();
-  setTimeout(() => setupCardClickListeners(), 500);
-});
+    const PAGE_SIZE = 24;
 
-// -------------------------------
-// INFINITE SCROLL
-// -------------------------------
-window.addEventListener("scroll", () => {
-  if (scrollThrottle) return;
+    const search = document.getElementById('search-input');
+    const country = document.getElementById('country-filter');
+    const category = document.getElementById('category-filter');
+    const clearBtn = document.getElementById('clear-filters');
+    const count = document.getElementById('result-count');
+    const container = document.getElementById('recipe-container');
+    const sentinel = document.getElementById('scroll-sentinel');
 
-  scrollThrottle = true;
+    let recipes = [];
+    let results = [];
+    let shown = 0;
 
-  const scrollPosition = window.innerHeight + window.scrollY;
-  const documentHeight = document.body.offsetHeight;
+    const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-  if (scrollPosition >= documentHeight - 500) {
-    console.log("Near bottom, loading more...");
-    loadMoreMeals();
-  }
+    function fillSelect(select, field) {
+        Recipes.countBy(recipes, field)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach(({ name, count }) => select.add(new Option(`${name} (${count})`, name)));
+    }
 
-  setTimeout(() => {
-    scrollThrottle = false;
-  }, 500);
-});
+    function showMore() {
+        if (shown >= results.length) return;
+        container.insertAdjacentHTML('beforeend',
+            results.slice(shown, shown + PAGE_SIZE).map(recipe => recipeCard(recipe, 'discovery')).join(''));
+        shown = Math.min(shown + PAGE_SIZE, results.length);
+        // The observer only reports changes, so check again while the end is still on screen
+        requestAnimationFrame(() => {
+            if (sentinel.getBoundingClientRect().top < innerHeight + 400) showMore();
+        });
+    }
 
-// discovery.js - Add this function and update click handler
-function setupCardClickListeners() {
-  document.querySelectorAll('.clickable-meal-card').forEach(card => {
-    card.addEventListener('click', function () {
-      const mealId = this.getAttribute('data-meal-id');
-      const mealName = this.getAttribute('data-meal-name');
-      const mealThumb = this.getAttribute('data-meal-thumb');
-      const mealArea = this.getAttribute('data-meal-area');
-      const mealCategory = this.getAttribute('data-meal-category');
+    function applyFilters() {
+        const words = plain(search.value).split(/\s+/).filter(Boolean);
+        results = recipes.filter(recipe =>
+            (!country.value || recipe.country === country.value) &&
+            (!category.value || recipe.category === category.value) &&
+            words.every(word => recipe.searchText.includes(word)));
 
-      if (mealId) {
-        const mealData = {
-          id: mealId,
-          name: mealName,
-          imageUrl: mealThumb,
-          area: mealArea,
-          category: mealCategory,
-          source: 'themealdb'
-        };
+        const filtering = Boolean(words.length || country.value || category.value);
+        const blocked = Ingredients.getBlocked().length;
+        clearBtn.classList.toggle('hidden', !filtering);
+        count.textContent = plural(results.length, 'recipe') +
+            (blocked ? `, leaving out ones with your ${plural(blocked, 'blocked ingredient')}` : '');
 
-        // Save where we came from
-        localStorage.setItem('selectedMeal', JSON.stringify(mealData));
-        localStorage.setItem('mealReferrer', 'discovery');
+        // Keep the filters in the address so the back button and shared links work
+        const params = new URLSearchParams();
+        if (search.value.trim()) params.set('q', search.value.trim());
+        if (country.value) params.set('country', country.value);
+        if (category.value) params.set('category', category.value);
+        history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
+        sessionStorage.setItem('discoverSearch', params.toString());
 
-        window.location.href = `mealdetail.html?id=${mealId}&source=themealdb`;
-      }
+        shown = 0;
+        container.innerHTML = results.length ? '' : statusMessage('<p class="mb-0">No recipes match. Try another word or clear the filters.</p>');
+        showMore();
+    }
+
+    async function load() {
+        container.innerHTML = loadingMessage('Loading recipes...');
+        try {
+            recipes = Ingredients.withoutBlocked(await Recipes.all())
+                .map(recipe => ({
+                    ...recipe,
+                    searchText: plain([recipe.name, recipe.country, recipe.category, ...recipe.ingredients.map(item => item.name)].join(' '))
+                }))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            fillSelect(country, 'country');
+            fillSelect(category, 'category');
+
+            const params = new URLSearchParams(location.search);
+            search.value = params.get('q') || '';
+            country.value = params.get('country') || '';
+            category.value = params.get('category') || '';
+            // A country or category with no recipes isn't in the list, so show everything
+            if (country.selectedIndex < 0) country.value = '';
+            if (category.selectedIndex < 0) category.value = '';
+
+            [search, country, category].forEach(control => { control.disabled = false; });
+            applyFilters();
+            new IntersectionObserver(entries => {
+                if (entries[0].isIntersecting) showMore();
+            }, { rootMargin: '400px' }).observe(sentinel);
+        } catch (error) {
+            console.error('Could not load recipes:', error);
+            container.innerHTML = statusMessage(`
+                <p>We couldn't load the recipes. Check your connection and try again.</p>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="retry-btn">Try again</button>
+            `, 'warning');
+            document.getElementById('retry-btn').addEventListener('click', load);
+        }
+    }
+
+    let typing;
+    search.addEventListener('input', () => {
+        clearTimeout(typing);
+        typing = setTimeout(applyFilters, 200);
     });
-  });
-}
+    country.addEventListener('change', applyFilters);
+    category.addEventListener('change', applyFilters);
+    document.getElementById('filters').addEventListener('submit', event => event.preventDefault());
+    clearBtn.addEventListener('click', () => {
+        search.value = country.value = category.value = '';
+        applyFilters();
+        search.focus();
+    });
+
+    load();
+});

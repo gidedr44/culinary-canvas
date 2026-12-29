@@ -1,6 +1,12 @@
 # The Culinary Canvas
 
-A recipe finder. Enter the ingredients you have and it suggests meals, or browse recipes by country, block ingredients you don't eat, and save your own.
+A recipe finder with about 800 recipes from more than 60 countries.
+
+- Type the ingredients you have and get recipes, best matches first, with a note about what else you need
+- Search every recipe and filter by country or type
+- Block ingredients you avoid, one at a time or as a group like nuts or dairy
+- Save recipes, write your own, and back them up to a file
+- Run several kitchen timers at once
 
 **Live site:** https://gidedr44.github.io/culinary-canvas/
 

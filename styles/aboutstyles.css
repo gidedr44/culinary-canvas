@@ -1,72 +1,7 @@
-:root {
-  --primary-red: #E74C3C;
-  --accent-cream: #FFF8E6;
-  --text-dark: #2C3E50;
-  --text-light: #FFFFFF;
-}
-
-/* Reset & Base Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Montserrat', sans-serif;
-}
-
-body {
-  background: linear-gradient(#FFF2D5, #F8CECC);
-  background-attachment: fixed;
-  color: var(--text-dark);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Header & Nav */
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 5%;
-  background-color: var(--accent-cream);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  position: sticky;
-}
-
-.nav-left-group {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-
-.chef-logo {
-  height: 60px;
-}
-
-nav a {
-  text-decoration: none;
-  color: var(--text-dark);
-  margin-left: 25px;
-  font-weight: 600;
-  transition: color 0.3s;
-}
-
-nav a:hover {
-  color: var(--primary-red);
-}
-
-.help-link {
-  text-decoration: none;
-  color: var(--text-dark);
-  font-weight: 600;
-}
-
-.help-link:hover {
-  color: var(--primary-red);
-}
-
+/* About page. The header, footer and colors come from styles.css */
 /* Content Container */
-.content-container {
+.about-body .content-container {
+  display: block;
   flex: 1;
   max-width: 1000px;
   margin: 60px auto;
@@ -79,7 +14,7 @@ nav a:hover {
 /* Section Headings */
 section h1 {
   font-size: 2em;
-  color: var(--primary-red);
+  color: var(--dark-red);
   margin-bottom: 20px;
   border-bottom: 3px solid var(--primary-red);
   display: inline-block;
@@ -89,11 +24,15 @@ section h1 {
 
 section h2 {
   font-size: 2em;
-  color: var(--primary-red);
+  color: var(--dark-red);
   margin-bottom: 20px;
   border-bottom: 3px solid var(--primary-red);
   display: inline-block;
   padding-bottom: 5px;
+}
+
+section + section {
+  margin-top: 40px;
 }
 
 /* Text Styling */
@@ -131,65 +70,13 @@ ul {
 }
 
 .member h3 {
-  color: var(--primary-red);
+  color: var(--dark-red);
   margin-bottom: 5px;
 }
 
-/* Footer */
-footer {
-  background-color: var(--accent-cream);
-  text-align: center;
-  padding: 15px;
-  font-size: 0.95em;
-  color: var(--text-dark);
-  margin-top: auto;
-}
-
-.right-links {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
 @media (max-width: 768px) {
-
-  /* Header */
-  header {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px 5%;
-  }
-
-  .nav-left-group {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-    width: 100%;
-  }
-
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  nav a {
-    margin-left: 0;
-    font-size: 0.95em;
-  }
-
-  .chef-logo {
-    height: 50px;
-  }
-
-  .help-link {
-    align-self: flex-end;
-    font-size: 0.9em;
-    margin-top: 10px;
-  }
-
   /* Content Container */
-  .content-container {
+  .about-body .content-container {
     margin: 30px 15px;
     padding: 25px 15px;
   }
@@ -217,11 +104,5 @@ footer {
 
   .member h3 {
     font-size: 1.1em;
-  }
-
-  /* Footer */
-  footer {
-    font-size: 0.85em;
-    padding: 10px;
   }
 }

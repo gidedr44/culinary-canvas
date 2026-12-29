@@ -1,594 +1,179 @@
-// javaScript/import.js
-document.addEventListener('DOMContentLoaded', async function () {
-    console.log('Import page loaded');
+// import.js - Adds meals from JSON files and lists the ones already imported
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('jsonFileInput');
+    const importBtn = document.getElementById('importJsonBtn');
+    const list = document.getElementById('importedMealsList');
+    const message = document.getElementById('importMessage');
+    const clearBtn = document.getElementById('clearImportedBtn');
 
-    // Get DOM elements
-    const jsonFileInput = document.getElementById('jsonFileInput');
-    const importJsonBtn = document.getElementById('importJsonBtn');
-    const importedMealsList = document.getElementById('importedMealsList');
-    const importMessage = document.getElementById('importMessage');
-    const clearImportedBtn = document.getElementById('clearImportedBtn');
-
-    // ========== DATABASE INITIALIZATION ==========
-    let db;
-    try {
-        // Initialize database
-        db = new Dexie('MyMealDatabase');
-        db.version(3).stores({
-            meals: '++id, name, description, ingredients, instructions, imageUrl, prepTime, servings, difficulty, cuisine, nutrition, tips, equipment, createdAt'
-        });
-
-        await db.open();
-        console.log('Database initialized for import page');
-
-    } catch (error) {
-        console.error('Database initialization error:', error);
-        showMessage('Database connection error. Please refresh the page.', 'danger');
-        disableButtons();
-        return;
+    // ========== IMPORTED MEALS ==========
+    async function getImported() {
+        return (await db.meals.orderBy('name').toArray()).filter(isImported);
     }
 
-    // ========== LOAD IMPORTED MEALS ==========
-    async function loadImportedMeals() {
+    async function renderImported() {
         try {
-            // Get all meals
-            const allMeals = await db.meals.orderBy('name').toArray();
-
-            // Filter meals that are likely imported
-            const importedMeals = allMeals.filter(meal => {
-                // Check if it has imported characteristics
-                const hasImportedSource = meal.source &&
-                    (meal.source.includes('TheMealDB') ||
-                        meal.source.includes('imported') ||
-                        meal.source === 'TheMealDB API');
-
-                // Check if ingredients/instructions are in array format
-                const hasArrayFormat = Array.isArray(meal.ingredients) || Array.isArray(meal.instructions);
-
-                // Check if it has youtube link
-                const hasYoutubeLink = (meal.tips && meal.tips.includes('youtube')) ||
-                    (meal.tips && meal.tips.includes('YouTube')) ||
-                    meal.strYoutube;
-
-                return hasImportedSource || hasArrayFormat || hasYoutubeLink;
-            });
-
-            updateImportedMealsDisplay(importedMeals);
-
-        } catch (error) {
-            console.error('Error loading imported meals:', error);
-            showImportMessage(`Error loading imported meals: ${error.message}`, 'danger');
-        }
-    }
-
-    function updateImportedMealsDisplay(meals) {
-        importedMealsList.innerHTML = '';
-
-        if (meals.length === 0) {
-            importedMealsList.innerHTML = `
-                <div class="col-12 text-center py-4">
-                    <div class="alert alert-light">
-                        <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
-                        <p class="mt-3">No imported meals yet. Upload some JSON files above!</p>
-                        <p class="text-muted small">Imported meals will also appear in your "Your Created Meals" section.</p>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-
-        meals.forEach(meal => {
-            // Fix meal data for display
-            const fixedMeal = fixMealDataForDisplay(meal);
-
-            const imageUrl = fixedMeal.imageUrl || fixedMeal.image || 'images/ingredients.png';
-            const cuisine = fixedMeal.cuisine || 'Unknown cuisine';
-            const source = fixedMeal.source || 'Imported';
-
-            const cardHtml = `
-                <div class="col-6 col-md-4 col-lg-3">
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-image-container position-relative">
-                            <a href="mealdetail.html?id=${meal.id}" class="stretched-link meal-link">
-                                <img src="${imageUrl}" class="card-img-top rounded" alt="${fixedMeal.name}" style="height: 150px; object-fit: cover;">
+            const meals = await getImported();
+            clearBtn.classList.toggle('hidden', meals.length === 0);
+            list.innerHTML = meals.map(meal => {
+                const name = escapeHtml(meal.name);
+                return `
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <a href="mealdetail.html?id=${meal.id}&amp;from=import" tabindex="-1" aria-hidden="true">
+                                <img src="${escapeHtml(smallImageUrl(meal.imageUrl))}" class="card-img-top rounded card-img-fixed" alt="" loading="lazy">
                             </a>
-                        </div>
-                        <div class="card-body p-2 position-relative">
-                            <p class="card-text fw-semibold mb-1">
-                                <a href="mealdetail.html?id=${meal.id}" class="text-dark text-decoration-none meal-link">${fixedMeal.name}</a>
-                            </p>
-                            <div class="mb-2">
-                                <span class="badge bg-info">Imported</span>
-                                <small class="text-muted d-block">${cuisine}</small>
+                            <div class="card-body p-2">
+                                <p class="card-text fw-semibold mb-1">
+                                    <a href="mealdetail.html?id=${meal.id}&amp;from=import" class="text-dark text-decoration-none">${name}</a>
+                                </p>
+                                <small class="text-muted d-block mb-2">${escapeHtml(meal.cuisine)}</small>
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-delete-imported" data-id="${meal.id}"
+                                        aria-label="Remove ${name}"><i class="bi bi-trash"></i> Remove</button>
                             </div>
-                            <button class="btn btn-outline-danger btn-sm btn-delete-imported position-relative" data-id="${meal.id}" style="z-index: 10">
-                                <i class="bi bi-trash"></i> Remove
-                            </button>
                         </div>
                     </div>
-                </div>
-            `;
-            importedMealsList.innerHTML += cardHtml;
-        });
-
-        console.log(`Displayed ${meals.length} imported meals`);
-
-        // Attach delete button event listeners
-        attachDeleteButtonListeners();
+                `;
+            }).join('') || statusMessage('<p class="mb-0">No imported meals yet. Add a JSON file above, or save a recipe from <a href="discovery.html">Discover Meals</a>.</p>');
+        } catch (error) {
+            console.error('Could not load imported meals:', error);
+            list.innerHTML = statusMessage('Your imported meals could not be loaded.', 'danger');
+        }
     }
 
-    function fixMealDataForDisplay(meal) {
-        // Create a copy to avoid modifying the original
-        const fixedMeal = { ...meal };
+    // ========== READING FILES ==========
+    const text = value => (typeof value === 'string' || typeof value === 'number') ? String(value).trim() : '';
+    const bullets = value => toLines(value).map(line => `• ${line}`).join('\n');
+    const numbered = lines => lines.map((line, i) => `${i + 1}. ${line}`).join('\n');
 
-        // Fix name
-        fixedMeal.name = fixedMeal.name || fixedMeal.strMeal || 'Unnamed Meal';
-
-        // Fix cuisine
-        if (!fixedMeal.cuisine && fixedMeal.strArea) {
-            fixedMeal.cuisine = fixedMeal.strArea;
+    function fromTheMealDB(meal) {
+        const ingredients = [];
+        for (let i = 1; i <= 20; i++) {
+            const name = text(meal[`strIngredient${i}`]);
+            if (name) ingredients.push(`${text(meal[`strMeasure${i}`])} ${name}`.trim());
         }
-
-        // Fix image URL
-        if (!fixedMeal.imageUrl && fixedMeal.image) {
-            fixedMeal.imageUrl = fixedMeal.image;
-        }
-        if (!fixedMeal.imageUrl && fixedMeal.strMealThumb) {
-            fixedMeal.imageUrl = fixedMeal.strMealThumb;
-        }
-
-        return fixedMeal;
+        const country = text(meal.strCountry) || text(meal.strArea);
+        return {
+            name: text(meal.strMeal),
+            description: [text(meal.strCategory), country].filter(Boolean).join(' from '),
+            ingredients: bullets(ingredients),
+            instructions: numbered(Recipes.toSteps(meal.strInstructions)),
+            imageUrl: text(meal.strMealThumb),
+            cuisine: country,
+            prepTime: '',
+            servings: '',
+            difficulty: '',
+            nutrition: '',
+            tips: meal.strYoutube ? `Watch tutorial: ${text(meal.strYoutube)}` : '',
+            equipment: ''
+        };
     }
 
-    // ========== ATTACH DELETE BUTTON LISTENERS ==========
-    function attachDeleteButtonListeners() {
-        // Remove existing listeners first
-        document.querySelectorAll('.btn-delete-imported').forEach(button => {
-            const newButton = button.cloneNode(true);
-            button.parentNode.replaceChild(newButton, button);
-        });
-
-        // Add new listeners
-        document.querySelectorAll('.btn-delete-imported').forEach(button => {
-            button.addEventListener('click', async function (e) {
-                e.preventDefault();
-                e.stopPropagation(); // CRITICAL: Stop event from bubbling up
-
-                console.log('Delete button clicked, event stopped');
-
-                const mealId = Number(this.getAttribute('data-id'));
-                console.log('Delete button clicked for ID:', mealId);
-
-                if (!confirm('Are you sure you want to remove this imported meal?')) {
-                    return;
-                }
-
-                try {
-                    await db.meals.delete(mealId);
-                    showMessage('Meal removed successfully', 'success');
-                    await loadImportedMeals();
-                } catch (error) {
-                    console.error('Error deleting meal:', error);
-                    showMessage('Error removing meal', 'danger');
-                }
-            });
-        });
-
-        // Also add click handlers to prevent card clicks when delete is clicked
-        document.querySelectorAll('.btn-delete-imported').forEach(button => {
-            // Add mousedown handler too to catch all interactions
-            button.addEventListener('mousedown', function (e) {
-                e.stopPropagation();
-            });
-
-            button.addEventListener('touchstart', function (e) {
-                e.stopPropagation();
-            });
-        });
-
-        console.log('Delete button listeners attached');
+    // Files from this app, or any JSON with at least a name
+    function fromSimpleMeal(meal) {
+        const video = text(meal.youtube);
+        return {
+            name: text(meal.name),
+            description: text(meal.description),
+            ingredients: bullets(meal.ingredients),
+            instructions: numbered(toLines(meal.instructions)),
+            imageUrl: text(meal.imageUrl) || text(meal.image),
+            cuisine: text(meal.cuisine),
+            prepTime: text(meal.prepTime),
+            servings: text(meal.servings),
+            difficulty: text(meal.difficulty),
+            nutrition: text(meal.nutrition),
+            tips: bullets(meal.tips) || (video ? `Watch tutorial: ${video}` : ''),
+            equipment: toLines(meal.equipment).join('\n')
+        };
     }
 
-    // ========== IMPORT FUNCTION ==========
-    async function handleImportJson() {
-        if (!jsonFileInput.files.length) {
-            showImportMessage('Please select at least one JSON file', 'warning');
+    function readMeals(data) {
+        const items = Array.isArray(data) ? data : Array.isArray(data?.meals) ? data.meals : [data];
+        const isBackup = data?.app === 'The Culinary Canvas';
+
+        const meals = items.filter(item => item && typeof item === 'object').map(item => ({
+            ...(item.strMeal ? fromTheMealDB(item) : fromSimpleMeal(item)),
+            createdAt: text(item.createdAt) || new Date().toISOString(),
+            // A backup puts meals back the way they were
+            source: isBackup && text(item.source) ? text(item.source) : 'imported'
+        })).filter(meal => meal.name);
+
+        if (!meals.length) throw new Error('no meals found in this file');
+        return meals;
+    }
+
+    // ========== IMPORT ==========
+    async function importFiles() {
+        const files = [...fileInput.files];
+        if (!files.length) {
+            showResult('warning', 'Choose at least one JSON file first.');
             return;
         }
 
-        const files = Array.from(jsonFileInput.files);
+        importBtn.disabled = true;
+        const saved = (await db.meals.toArray()).map(meal => `${meal.name}\n${meal.instructions}`);
+        const existing = new Set(saved);
+        const problems = [];
+        let added = 0;
+        let skipped = 0;
 
-        // Check all files are JSON
         for (const file of files) {
-            if (!file.name.endsWith('.json')) {
-                showImportMessage(`"${file.name}" is not a JSON file. Please select only .json files.`, 'danger');
-                return;
-            }
-        }
-
-        showImportMessage(`
-            <div class="alert alert-info">
-                <div class="d-flex align-items-center">
-                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-                    <div>Importing ${files.length} file(s)... Please wait.</div>
-                </div>
-            </div>
-        `);
-
-        try {
-            let totalImported = 0;
-            let totalFailed = 0;
-            const errors = [];
-
-            for (const file of files) {
-                try {
-                    const text = await file.text();
-                    const jsonData = JSON.parse(text);
-
-                    const importResult = await importJsonData(jsonData);
-
-                    if (importResult.success) {
-                        totalImported += importResult.count;
-                    } else {
-                        errors.push(`${file.name}: ${importResult.error}`);
-                        totalFailed++;
-                    }
-
-                } catch (error) {
-                    console.error(`Error processing ${file.name}:`, error);
-                    errors.push(`${file.name}: ${error.message}`);
-                    totalFailed++;
-                }
-            }
-
-            // Display results
-            displayImportResults(totalImported, totalFailed, errors);
-
-            // Reload imported meals
-            await loadImportedMeals();
-
-        } catch (error) {
-            console.error('Import error:', error);
-            showImportMessage(`Import failed: ${error.message}`, 'danger');
-        }
-
-        // Clear file input
-        jsonFileInput.value = '';
-    }
-
-    async function importJsonData(jsonData) {
-        try {
-            // Check which format we have
-            if (jsonData.app === "The Culinary Canvas" && jsonData.meals) {
-                // App backup format
-                return await importAppBackup(jsonData.meals);
-
-            } else if (jsonData.type === "TheMealDB Meal" && jsonData.name) {
-                // Your custom TheMealDB format (the one you uploaded)
-                return await importCustomMealDB(jsonData);
-
-            } else if (jsonData.strMeal) {
-                // Original TheMealDB API format
-                return await importTheMealDB(jsonData);
-
-            } else if (jsonData.meals && Array.isArray(jsonData.meals)) {
-                // TheMealDB array format
-                return await importTheMealDBArray(jsonData.meals);
-
-            } else if (jsonData.name) {
-                // Simple meal format
-                return await importSimpleMeal(jsonData);
-
-            } else {
-                return { success: false, count: 0, error: 'Unsupported JSON format' };
-            }
-
-        } catch (error) {
-            return { success: false, count: 0, error: error.message };
-        }
-    }
-
-    async function importAppBackup(meals) {
-        let count = 0;
-        for (const meal of meals) {
             try {
-                const { id, ...mealData } = meal;
-                mealData.createdAt = mealData.createdAt || new Date().toISOString();
-                mealData.source = mealData.source || 'imported';
-                await db.meals.add(mealData);
-                count++;
+                for (const meal of readMeals(JSON.parse(await file.text()))) {
+                    const key = `${meal.name}\n${meal.instructions}`;
+                    if (existing.has(key)) {
+                        skipped++;
+                        continue;
+                    }
+                    await db.meals.add(meal);
+                    existing.add(key);
+                    added++;
+                }
             } catch (error) {
-                console.warn('Failed to import meal:', error);
-            }
-        }
-        return { success: true, count };
-    }
-
-    async function importCustomMealDB(jsonData) {
-        console.log('Importing custom TheMealDB format:', jsonData.name);
-
-        // Use the provided description, or create one if missing
-        let description = jsonData.description || '';
-
-        // If description is too long (likely full instructions), shorten it
-        if (description.length > 200) {
-            const firstSentence = description.split('.')[0];
-            description = firstSentence.length > 150 ?
-                firstSentence.substring(0, 150) + '...' :
-                firstSentence;
-        }
-
-        // If still no description, create from instructions
-        if (!description.trim() && jsonData.instructions) {
-            if (Array.isArray(jsonData.instructions)) {
-                description = jsonData.instructions[0] || '';
-            } else {
-                const firstSentence = jsonData.instructions.split('.')[0];
-                description = firstSentence.length > 150 ?
-                    firstSentence.substring(0, 150) + '...' :
-                    firstSentence;
+                const reason = error instanceof SyntaxError ? 'this isn\'t a valid JSON file' : error.message;
+                problems.push(`${file.name}: ${reason}`);
             }
         }
 
-        // Transform your custom format to match database schema
-        const mealData = {
-            name: jsonData.name,
-            description: description.trim(),
-            ingredients: Array.isArray(jsonData.ingredients) ?
-                jsonData.ingredients.map(ing => `• ${ing}`).join('\n') :
-                jsonData.ingredients || '',
-            instructions: Array.isArray(jsonData.instructions) ?
-                jsonData.instructions.map((step, i) => `${i + 1}. ${step}`).join('\n') :
-                jsonData.instructions || '',
-            imageUrl: jsonData.image || '',
-            cuisine: jsonData.cuisine || '',
-            prepTime: '',
-            servings: '',
-            difficulty: '',
-            nutrition: '',
-            tips: jsonData.youtube ? `Watch tutorial: ${jsonData.youtube}` : '',
-            equipment: '',
-            createdAt: new Date().toISOString(),
-            source: 'imported'
-        };
+        const summary = [
+            added ? `Added ${plural(added, 'meal')}.` : 'No new meals were added.',
+            skipped ? `Skipped ${skipped} you already have.` : ''
+        ].filter(Boolean).join(' ');
+        showResult(problems.length ? 'warning' : 'success', summary, problems);
 
-        const id = await db.meals.add(mealData);
-        console.log(`Meal imported with ID: ${id}`);
-        return { success: true, count: 1, id: id };
+        fileInput.value = '';
+        importBtn.disabled = false;
+        await renderImported();
     }
 
-    async function importTheMealDB(apiMeal) {
-        // Transform original TheMealDB format
-        const mealData = transformTheMealDBToDatabaseFormat(apiMeal);
-        const id = await db.meals.add(mealData);
-        return { success: true, count: 1, id: id };
-    }
-
-    async function importTheMealDBArray(meals) {
-        let count = 0;
-        for (const apiMeal of meals) {
-            if (apiMeal.strMeal) {
-                const mealData = transformTheMealDBToDatabaseFormat(apiMeal);
-                await db.meals.add(mealData);
-                count++;
-            }
-        }
-        return { success: true, count };
-    }
-
-    async function importSimpleMeal(jsonData) {
-        // Create a short description from instructions if not provided
-        let description = jsonData.description || '';
-        if (!description && jsonData.instructions) {
-            if (Array.isArray(jsonData.instructions)) {
-                description = jsonData.instructions[0] || '';
-            } else {
-                const firstSentence = jsonData.instructions.split('.')[0];
-                description = firstSentence.length > 150 ?
-                    firstSentence.substring(0, 150) + '...' :
-                    firstSentence;
-            }
-        }
-
-        const mealData = {
-            name: jsonData.name,
-            description: description,
-            ingredients: jsonData.ingredients || '',
-            instructions: jsonData.instructions || '',
-            imageUrl: jsonData.imageUrl || jsonData.image || '',
-            cuisine: jsonData.cuisine || '',
-            prepTime: jsonData.prepTime || '',
-            servings: jsonData.servings || '',
-            difficulty: jsonData.difficulty || '',
-            nutrition: jsonData.nutrition || '',
-            tips: jsonData.tips || '',
-            equipment: jsonData.equipment || '',
-            createdAt: new Date().toISOString(),
-            source: 'imported'
-        };
-
-        const id = await db.meals.add(mealData);
-        return { success: true, count: 1, id: id };
-    }
-
-    // In import.js, update the transformTheMealDBToDatabaseFormat function:
-    function transformTheMealDBToDatabaseFormat(apiMeal) {
-        // Parse ingredients
-        let ingredients = '';
-        for (let i = 1; i <= 20; i++) {
-            const ing = apiMeal[`strIngredient${i}`];
-            const measure = apiMeal[`strMeasure${i}`];
-            if (ing && ing.trim()) {
-                ingredients += `• ${measure ? measure.trim() + ' ' : ''}${ing.trim()}\n`;
-            }
-        }
-
-        // Parse instructions
-        let instructions = '';
-        if (apiMeal.strInstructions) {
-            const steps = apiMeal.strInstructions.split(/\n|\.(?=\s|$)/)
-                .filter(step => step.trim())
-                .map((step, i) => `${i + 1}. ${step.trim()}`);
-            instructions = steps.join('\n');
-        }
-
-        // For TheMealDB API, create a short description from instructions
-        let description = '';
-        if (apiMeal.strInstructions) {
-            // Take first sentence (up to first period)
-            const firstSentence = apiMeal.strInstructions.split('.')[0];
-            description = firstSentence.length > 150 ?
-                firstSentence.substring(0, 150) + '...' :
-                firstSentence;
-        }
-
-        // If no description created, use a default
-        if (!description.trim()) {
-            description = `A delicious ${apiMeal.strCategory || ''} recipe from ${apiMeal.strArea || 'TheMealDB'}`;
-        }
-
-        return {
-            name: apiMeal.strMeal,
-            description: description.trim(),
-            ingredients: ingredients.trim(),
-            instructions: instructions.trim(),
-            imageUrl: apiMeal.strMealThumb || '',
-            cuisine: apiMeal.strArea || '',
-            prepTime: '',
-            servings: '',
-            difficulty: '',
-            nutrition: '',
-            tips: apiMeal.strYoutube ? `Watch tutorial: ${apiMeal.strYoutube}` : '',
-            equipment: '',
-            createdAt: new Date().toISOString(),
-            source: 'TheMealDB-imported'
-        };
-    }
-
-    function displayImportResults(totalImported, totalFailed, errors) {
-        let html = '';
-
-        if (totalImported > 0) {
-            html += `
-                <div class="alert alert-success">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <strong>Success!</strong> Imported ${totalImported} meal(s)
-                    ${totalFailed > 0 ? `(${totalFailed} failed)` : ''}
-                </div>
-            `;
-        }
-
-        if (errors.length > 0) {
-            html += `
-                <div class="alert alert-warning mt-2">
-                    <h6><i class="bi bi-exclamation-triangle"></i> ${totalFailed} file(s) had issues:</h6>
-                    <ul class="small mb-0">
-                        ${errors.map(err => `<li>${err}</li>`).join('')}
-                    </ul>
-                </div>
-            `;
-        }
-
-        if (totalImported === 0 && errors.length === 0) {
-            html = `<div class="alert alert-info">No meals were imported from the selected files.</div>`;
-        }
-
-        showImportMessage(html);
-    }
-
-    // ========== CLEAR ALL IMPORTED ==========
-    async function clearAllImported() {
-        if (!confirm('⚠️ Remove ALL imported meals? This cannot be undone.')) return;
-
-        try {
-            // Get all meals first
-            const allMeals = await db.meals.toArray();
-
-            // Identify imported meals
-            const importedMeals = allMeals.filter(meal => {
-                const hasImportedSource = meal.source &&
-                    (meal.source.includes('TheMealDB') ||
-                        meal.source.includes('imported') ||
-                        meal.source === 'TheMealDB API');
-                const hasArrayFormat = Array.isArray(meal.ingredients) || Array.isArray(meal.instructions);
-                const hasYoutubeLink = (meal.tips && meal.tips.includes('youtube')) ||
-                    (meal.tips && meal.tips.includes('YouTube'));
-
-                return hasImportedSource || hasArrayFormat || hasYoutubeLink;
-            });
-
-            // Delete them
-            for (const meal of importedMeals) {
-                await db.meals.delete(meal.id);
-            }
-
-            showMessage(`Removed ${importedMeals.length} imported meals`, 'success');
-            await loadImportedMeals();
-
-        } catch (error) {
-            console.error('Error clearing imported meals:', error);
-            showMessage('Error clearing imported meals', 'danger');
-        }
-    }
-
-    // ========== HELPER FUNCTIONS ==========
-    function showImportMessage(message, type = '') {
-        if (!importMessage) return;
-
-        if (type) {
-            importMessage.innerHTML = `
-                <div class="alert alert-${type} alert-dismissible fade show">
-                    ${message}
-                    <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
-                </div>
-            `;
-        } else {
-            importMessage.innerHTML = message;
-        }
-
-        importMessage.style.display = 'block';
-    }
-
-    function showMessage(message, type = 'info') {
-        console.log(`${type}: ${message}`);
-
-        // Create a simple alert
-        const alertDiv = document.createElement('div');
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-        alertDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
-        alertDiv.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    function showResult(type, summary, problems = []) {
+        message.innerHTML = `
+            <div class="alert alert-${type}" role="status">
+                ${escapeHtml(summary)}
+                ${problems.length ? `<ul class="small mb-0 mt-2">${problems.map(text => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}
+            </div>
         `;
-
-        document.body.appendChild(alertDiv);
-
-        // Auto-remove after 3 seconds
-        setTimeout(() => {
-            if (alertDiv.parentNode) {
-                alertDiv.remove();
-            }
-        }, 3000);
     }
 
-    function disableButtons() {
-        if (importJsonBtn) importJsonBtn.disabled = true;
-        if (clearImportedBtn) clearImportedBtn.disabled = true;
-        if (jsonFileInput) jsonFileInput.disabled = true;
-    }
+    // ========== EVENTS ==========
+    importBtn.addEventListener('click', importFiles);
 
-    // ========== EVENT LISTENERS ==========
-    if (importJsonBtn) {
-        importJsonBtn.addEventListener('click', handleImportJson);
-    }
+    list.addEventListener('click', async event => {
+        const button = event.target.closest('.btn-delete-imported');
+        if (!button || !confirm('Remove this meal?')) return;
+        await db.meals.delete(Number(button.dataset.id));
+        showToast('Meal removed.', 'success');
+        renderImported();
+    });
 
-    if (clearImportedBtn) {
-        clearImportedBtn.addEventListener('click', clearAllImported);
-    }
+    clearBtn.addEventListener('click', async () => {
+        const meals = await getImported();
+        if (!confirm(`Remove ${plural(meals.length, 'imported meal')}? Meals you created yourself stay. This can't be undone.`)) return;
+        await db.meals.bulkDelete(meals.map(meal => meal.id));
+        showToast(`Removed ${plural(meals.length, 'meal')}.`, 'success');
+        renderImported();
+    });
 
-    // ========== INITIALIZE ==========
-    // Load imported meals on page load
-    await loadImportedMeals();
-
-    console.log('Import page initialized successfully');
+    renderImported();
 });

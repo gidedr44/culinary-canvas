@@ -3,28 +3,33 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Multi Timers</title>
-
-  <!-- CSS -->
-  <link rel="stylesheet" href="styles/timerstyles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timers - The Culinary Canvas</title>
+  <meta name="description" content="Run several kitchen timers at once.">
+  <meta property="og:title" content="Timers - The Culinary Canvas">
+  <meta property="og:description" content="Run several kitchen timers at once.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gidedr44.github.io/culinary-canvas/images/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="styles/styles.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles/timerstyles.css">
 </head>
 
 <body class="timer-body">
 
-  <!-- Header -->
   <header>
     <div class="nav-left-group">
-      <div class="logo-container">
-        <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
-      </div>
-      <nav>
+      <a href="index.html" class="logo-container">
+        <img src="images/logo.jpg" alt="The Culinary Canvas" class="chef-logo" width="60" height="60">
+      </a>
+      <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="import.html">Import Meals</a>
         <a href="discovery.html">Discover Meals</a>
-        <a id="out" href="createedit.html">Create/Edit Meals</a>
+        <a href="createedit.html">Create/Edit Meals</a>
+        <a href="import.html">Import Meals</a>
       </nav>
     </div>
     <div class="right-links">
@@ -33,22 +38,30 @@
     </div>
   </header>
 
-  <div class="container d-flex flex-column align-items-center mt-4">
+  <main class="container text-center py-4">
+    <h1 class="page-title mb-2">Kitchen Timers</h1>
+    <p class="mb-3">Run as many as you need. Keep this page open to hear the alarm.</p>
+    <button type="button" id="addTimerBtn" class="btn btn-primary-red mb-3">+ Add Timer</button>
+    <div id="timersContainer"></div>
+  </main>
 
-    <h1 class="title text-center mb-3">Multi Timer</h1>
+  <dialog id="doneDialog" class="done-dialog" aria-labelledby="doneText">
+    <form method="dialog">
+      <p class="fs-5 fw-semibold" id="doneText"></p>
+      <button class="btn btn-primary-red" autofocus>Stop alarm</button>
+    </form>
+  </dialog>
 
-    <button id="addTimerBtn" class="add-btn mb-4">
-      + Add Timer
-    </button>
+  <audio id="alarmSound" loop preload="auto" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"></audio>
 
-    <!-- Centered timer cards -->
-    <div id="timersContainer" class="w-100 d-flex flex-column align-items-center"></div>
+  <footer class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">Allergies</a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">About</a>
+    <p class="small text-muted mt-3 mb-0">Recipes from <a href="https://www.themealdb.com">TheMealDB</a></p>
+  </footer>
 
-  </div>
-
-  <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"></audio>
-
-  <!-- Script -->
+  <script src="scripts/common.js"></script>
   <script src="scripts/timer.js"></script>
 </body>
 

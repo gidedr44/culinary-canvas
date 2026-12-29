@@ -1,7 +1,5 @@
-// javaScript/createedit.js - FIXED with proper form state management
+// createedit.js - Create, edit and list the user's own meals
 document.addEventListener('DOMContentLoaded', function () {
-    localStorage.setItem('mealReferrer', 'user-meals');
-    console.log('Create/Edit page loaded');
 
     // Get DOM elements
     const mealForm = document.getElementById('createMealForm');
@@ -10,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const saveMealBtn = document.getElementById('saveMealBtn');
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     const mealIdInput = document.getElementById('mealId');
+    const backupBtn = document.getElementById('backupBtn');
 
     // ========== LOAD ALL MEALS (USER CREATED + IMPORTED) ==========
     async function loadAllMeals() {
@@ -17,57 +16,48 @@ document.addEventListener('DOMContentLoaded', function () {
             // Get ALL meals from database
             const allMeals = await db.meals.orderBy('name').toArray();
 
-            userMealList.innerHTML = '';
+            backupBtn.classList.toggle('hidden', allMeals.length === 0);
 
             if (allMeals.length === 0) {
                 userMealList.innerHTML = `
-                    <div class="col-12 text-center py-4">
-                        <div class="alert alert-light">
-                            <i class="bi bi-egg-fried fs-1 text-muted"></i>
-                            <p class="mt-3">No meals yet.</p>
-                            <p class="text-muted small">Create meals or import them to see them here.</p>
-                        </div>
+                    <div class="empty-meals text-center py-4">
+                        <p class="mb-1 fw-semibold">No meals yet.</p>
+                        <p class="text-muted small mb-0">Create one above, import one, or save one from
+                            <a href="discovery.html">Discover Meals</a>.</p>
                     </div>
                 `;
                 return;
             }
 
-            allMeals.forEach(meal => {
-                const imageUrl = meal.imageUrl || 'images/ingredients.png';
-                const cuisine = meal.cuisine || 'Not specified';
-                const source = meal.source || 'user-created';
+            userMealList.innerHTML = allMeals.map(meal => {
+                const name = escapeHtml(meal.name);
+                const link = `mealdetail.html?id=${meal.id}&amp;from=mine`;
+                const badge = !isImported(meal) ? ['bg-success', 'Created'] :
+                    meal.source === 'TheMealDB-saved' ? ['bg-danger', 'Saved'] : ['bg-info', 'Imported'];
 
-                // Add source badge
-                const sourceBadge = source === 'user-created' ?
-                    '<span class="badge bg-success me-1">Created</span>' :
-                    '<span class="badge bg-info me-1">Imported</span>';
-
-                const cardHtml = `
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <div class="card border-0 shadow-sm">
-                            <a href="mealdetail.html?id=${meal.id}" class="text-decoration-none">
-                                <img src="${imageUrl}" class="card-img-top rounded" alt="${meal.name}" style="height: 150px; object-fit: cover;">
+                return `
+                    <div>
+                        <div class="card border-0 shadow-sm h-100">
+                            <a href="${link}" tabindex="-1" aria-hidden="true">
+                                <img src="${escapeHtml(smallImageUrl(meal.imageUrl))}" class="card-img-top rounded card-img-fixed" alt="" loading="lazy">
                             </a>
                             <div class="card-body p-2">
                                 <p class="card-text fw-semibold mb-1">
-                                    <a href="mealdetail.html?id=${meal.id}" class="text-dark text-decoration-none">${meal.name}</a>
+                                    <a href="${link}" class="text-dark text-decoration-none">${name}</a>
                                 </p>
                                 <div class="mb-2">
-                                    ${sourceBadge}
-                                    <small class="text-muted">${cuisine}</small>
+                                    <span class="badge ${badge[0]} me-1">${badge[1]}</span>
+                                    <small class="text-muted">${escapeHtml(meal.cuisine)}</small>
                                 </div>
                                 <div class="d-flex gap-1">
-                                    <button class="btn btn-primary-red btn-sm btn-edit me-1" data-id="${meal.id}">Edit</button>
-                                    <button class="btn btn-outline-danger btn-sm btn-delete" data-id="${meal.id}">Delete</button>
+                                    <button type="button" class="btn btn-primary-red btn-sm btn-edit me-1" data-id="${meal.id}" aria-label="Edit ${name}">Edit</button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm btn-delete" data-id="${meal.id}" aria-label="Delete ${name}">Delete</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 `;
-                userMealList.innerHTML += cardHtml;
-            });
-
-            console.log(`Loaded ${allMeals.length} total meals (user-created + imported)`);
+            }).join('');
 
         } catch (error) {
             console.error('Error loading meals:', error);
@@ -94,18 +84,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Basic validation
         if (!name || !ingredients || !instructions) {
-            showMessage('Please fill in all required fields: Name, Ingredients, Instructions', 'warning');
+            showToast('Please fill in all required fields: Name, Ingredients, Instructions', 'warning');
             return;
         }
 
-        // Ensure description is not too long (max 200 chars)
-        const shortDescription = description.length > 200 ?
-            description.substring(0, 200) + '...' :
-            description;
-
         const mealData = {
             name,
-            description: shortDescription,
+            description,
             ingredients,
             instructions,
             prepTime: document.getElementById('mealPrepTime').value.trim(),
@@ -114,26 +99,22 @@ document.addEventListener('DOMContentLoaded', function () {
             cuisine: document.getElementById('mealCuisine').value.trim(),
             nutrition: document.getElementById('mealNutrition').value.trim(),
             tips: document.getElementById('mealTips').value.trim(),
-            equipment: document.getElementById('mealEquipment').value.trim(),
-            createdAt: new Date().toISOString(),
-            source: 'user-created'
+            equipment: document.getElementById('mealEquipment').value.trim()
         };
 
         // Handle image upload
         const imageFile = document.getElementById('mealImage').files[0];
-        if (imageFile) {
-            mealData.imageUrl = await readImageAsDataURL(imageFile);
-        }
-
         try {
+            if (imageFile) mealData.imageUrl = await shrinkImage(imageFile);
+
             if (mealId) {
-                // Update existing meal
+                // Only the form fields change, so imported meals stay marked as imported
                 await db.meals.update(mealId, mealData);
-                showMessage('Meal updated successfully!', 'success');
+                showToast('Meal updated successfully!', 'success');
             } else {
                 // Create new meal
-                await db.meals.add(mealData);
-                showMessage('Meal created successfully!', 'success');
+                await db.meals.add({ ...mealData, createdAt: new Date().toISOString(), source: 'user-created' });
+                showToast('Meal created successfully!', 'success');
             }
 
             resetForm();
@@ -141,39 +122,40 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
             console.error('Error saving meal:', error);
-            showMessage('Error saving meal: ' + error.message, 'danger');
+            showToast('Error saving meal: ' + error.message, 'danger');
         }
     }
+
+    const asText = value => Array.isArray(value) ? value.join('\n') : value || '';
 
     function handleEditClick(mealId) {
         db.meals.get(mealId).then(meal => {
             if (!meal) {
-                showMessage('Meal not found', 'warning');
+                showToast('Meal not found', 'warning');
                 return;
             }
 
             mealIdInput.value = meal.id;
             document.getElementById('mealName').value = meal.name || '';
             document.getElementById('mealDescription').value = meal.description || '';
-            document.getElementById('mealIngredients').value = meal.ingredients || '';
-            document.getElementById('mealInstructions').value = meal.instructions || '';
+            document.getElementById('mealIngredients').value = asText(meal.ingredients);
+            document.getElementById('mealInstructions').value = asText(meal.instructions);
             document.getElementById('mealPrepTime').value = meal.prepTime || '';
             document.getElementById('mealServings').value = meal.servings || '';
             document.getElementById('mealDifficulty').value = meal.difficulty || '';
             document.getElementById('mealCuisine').value = meal.cuisine || '';
             document.getElementById('mealNutrition').value = meal.nutrition || '';
-            document.getElementById('mealTips').value = meal.tips || '';
-            document.getElementById('mealEquipment').value = meal.equipment || '';
+            document.getElementById('mealTips').value = asText(meal.tips);
+            document.getElementById('mealEquipment').value = asText(meal.equipment);
 
             formTitle.textContent = 'Edit Your Meal';
             saveMealBtn.textContent = 'Update Meal';
             cancelEditBtn.style.display = 'inline-block';
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showMessage(`Editing: ${meal.name}`, 'info');
         }).catch(error => {
             console.error('Error loading meal for editing:', error);
-            showMessage('Error loading meal for editing', 'danger');
+            showToast('Error loading meal for editing', 'danger');
         });
     }
 
@@ -182,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         db.meals.delete(mealId).then(() => {
             loadAllMeals();
-            showMessage('Meal deleted', 'success');
+            showToast('Meal deleted', 'success');
 
             // If we were editing this meal, reset the form
             if (Number(mealIdInput.value) === mealId) {
@@ -190,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }).catch(error => {
             console.error('Error deleting:', error);
-            showMessage('Error deleting meal', 'danger');
+            showToast('Error deleting meal', 'danger');
         });
     }
 
@@ -203,40 +185,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Clear file input
         document.getElementById('mealImage').value = '';
-
-        console.log('Form reset to create mode');
     }
 
-    function readImageAsDataURL(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
+    // Phone photos can be several megabytes, so save a smaller copy
+    async function shrinkImage(file) {
+        const MAX_SIDE = 1000;
+        const url = URL.createObjectURL(file);
+        try {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const scale = Math.min(1, MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(image.naturalWidth * scale);
+            canvas.height = Math.round(image.naturalHeight * scale);
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#fff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.85);
+        } catch {
+            throw new Error('that picture could not be read');
+        } finally {
+            URL.revokeObjectURL(url);
+        }
     }
 
-    // ========== HELPER FUNCTIONS ==========
-    function showMessage(message, type = 'info') {
-        console.log(`${type}: ${message}`);
-
-        // Create a simple alert
-        const alertDiv = document.createElement('div');
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-        alertDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
-        alertDiv.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
-        `;
-
-        document.body.appendChild(alertDiv);
-
-        // Auto-remove after 3 seconds
-        setTimeout(() => {
-            if (alertDiv.parentNode) {
-                alertDiv.remove();
-            }
-        }, 3000);
+    // ========== BACKUP ==========
+    // The Import page reads this file back in
+    async function downloadBackup() {
+        const meals = await db.meals.toArray();
+        const day = new Date().toISOString().slice(0, 10);
+        downloadJson(`culinary_canvas_backup_${day}.json`, { app: 'The Culinary Canvas', savedAt: new Date().toISOString(), meals });
     }
 
     // ========== INITIALIZE ==========
@@ -247,7 +227,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (editId) {
             // If edit parameter exists, load that meal for editing
-            console.log('Edit parameter detected in URL:', editId);
             handleEditClick(Number(editId));
         } else {
             // Otherwise, reset to create mode
@@ -274,13 +253,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Cancel button
         cancelEditBtn.addEventListener('click', resetForm);
+        backupBtn.addEventListener('click', downloadBackup);
 
         // Load ALL meals (user-created + imported)
         loadAllMeals();
-
-        console.log('Create/Edit page initialized');
     }
 
     // Start everything

@@ -1,35 +1,6 @@
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro", Arial;
-  background: #f2f2f7;
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
-
-.title {
-  font-size: 34px;
-  font-weight: 600;
-  margin-bottom: 10px;
-}
-
-.add-btn {
-  padding: 12px 20px;
-  background: #34c759;
-  border: none;
-  color: white;
-  font-size: 18px;
-  border-radius: 14px;
-  cursor: pointer;
-  margin-bottom: 25px;
-}
-
-.add-btn:hover {
-  background: #28a745;
-}
-
+/* Kitchen timers page */
 .timer-card {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(15px);
+  background: white;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
   border-radius: 25px;
   margin: 25px auto;
@@ -45,27 +16,18 @@ body {
   margin-bottom: 20px;
 }
 
-.wheel label {
+.wheel-container label {
   font-size: 14px;
-  margin-bottom: 8px;
-  color: #444;
-  display: block;
+  margin-bottom: 4px;
 }
 
-.ios-wheel {
+.wheel-container .form-select {
   width: 90px;
-  height: 130px;
-  font-size: 24px;
-  border: none;
-  border-radius: 20px;
-  padding: 10px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.6);
-  -webkit-overflow-scrolling: touch;
 }
 
-.ios-wheel option {
-  padding: 10px;
+.timer-name {
+  margin-bottom: 16px;
+  text-align: center;
 }
 
 .circle-container {
@@ -83,13 +45,14 @@ body {
 
 .progress-circle {
   fill: none;
-  stroke: #007aff;
+  stroke: var(--dark-red);
   stroke-width: 14;
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: center;
   stroke-dasharray: 628;
   stroke-dashoffset: 628;
+  transition: stroke-dashoffset 0.25s linear;
 }
 
 .circle-text {
@@ -98,6 +61,7 @@ body {
   left: 50%;
   font-size: 30px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   transform: translate(-50%, -50%);
 }
 
@@ -110,29 +74,39 @@ body {
   font-size: 16px;
   border-radius: 14px;
   border: none;
-  background: #007aff;
+  background: var(--dark-red);
   color: white;
   margin: 5px;
   cursor: pointer;
 }
 
 .timer-btn:hover {
-  background: #0062cc;
+  background: #A93226;
 }
 
 .remove-btn {
-  background: #ff3b30;
+  background: #5D6D7E;
 }
 
 .remove-btn:hover {
-  background: #cc2b21;
+  background: #34495E;
 }
 
-.timer-body {
-  background: linear-gradient(#FFF2D5, #F8CECC);
-  background-attachment: fixed;
-  color: var(--text-dark);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+.timer-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.done-dialog {
+  margin: auto;
+  padding: 28px;
+  border: none;
+  border-radius: 14px;
+  text-align: center;
+  min-width: 260px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.done-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
 }

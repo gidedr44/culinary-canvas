@@ -1,461 +1,120 @@
-// javaScript/home.js - Home page functionality for TheMealDB API
-
-// -------------------------------
-// BANNED INGREDIENT UTILITIES
-// -------------------------------
-localStorage.setItem('mealReferrer', 'home');
-
-function getBannedIngredients() {
-    return JSON.parse(localStorage.getItem("bannedIngredients") || "[]");
-}
-
-function recipeUsesBannedIngredient(recipe) {
-    const banned = getBannedIngredients();
-
-    if (!recipe) return false;
-
-    if (recipe.idMeal || recipe.strMeal) {
-        for (let i = 1; i <= 20; i++) {
-            const ingredient = recipe[`strIngredient${i}`];
-            if (ingredient && banned.includes(ingredient.trim().toLowerCase())) {
-                console.log(`Blocked "${recipe.strMeal}" - contains banned ingredient: ${ingredient}`);
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
-// -------------------------------
-// MAIN HOME PAGE FUNCTIONALITY
-// -------------------------------
+// home.js - Countries, random picks and newest recipes on the home page
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Home page loaded, initializing API meals...');
+    const COUNTRIES_SHOWN = 12;
+    const CARDS_SHOWN = 8;
 
-    const API_KEY = '1';
-    const API_BASE = 'https://www.themealdb.com/api/json/v2';
+    const areas = document.getElementById('meal-areas');
+    const allAreasBtn = document.getElementById('all-areas-btn');
+    const countrySection = document.getElementById('country-section');
+    const countryTitle = document.getElementById('country-title');
+    const countryMeals = document.getElementById('country-meals');
+    const countryLink = document.getElementById('country-link');
+    const picks = document.getElementById('picked-meals');
+    const recent = document.getElementById('recent-meals');
+    const shuffleBtn = document.getElementById('shuffle-btn');
 
-    // FLAG MAP (fallback = 🌍)
-    const FLAG_MAP = {
-        Algerian: "DZ",
-        American: "US",
-        Argentinian: "AR",
-        Australian: "AU",
-        British: "GB",
-        Canadian: "CA",
-        Chinese: "CN",
-        Croatian: "HR",
-        Dutch: "NL",
-        Egyptian: "EG",
-        Filipino: "PH",
-        French: "FR",
-        Greek: "GR",
-        Indian: "IN",
-        Irish: "IE",
-        Italian: "IT",
-        Jamaican: "JM",
-        Japanese: "JP",
-        Kenyan: "KE",
-        Malaysian: "MY",
-        Mexican: "MX",
-        Moroccan: "MA",
-        Norwegian: "NO",
-        Polish: "PL",
-        Portuguese: "PT",
-        Russian: "RU",
-        "Saudi Arabian": "SA",
-        Slovakian: "SK",
-        Spanish: "ES",
-        Syrian: "SY",
-        Thai: "TH",
-        Tunisian: "TN",
-        Turkish: "TR",
-        Ukrainian: "UA",
-        Uruguayan: "UY",
-        Venezulan: "VE",
-        Vietnamese: "VN"
-    };
+    let recipes = [];
+    let countries = [];
+    let showAllCountries = false;
 
-    // ------------------------------------------------
-    // Render meal card
-    // ------------------------------------------------
-    function createMealCard(meal, showArea = true) {
-        return `
-            <div class="col-6 col-md-4 col-lg-3">
-                <div class="card border-0 clickable-meal-card" 
-                     data-meal-id="${meal.idMeal}"
-                     data-meal-name="${meal.strMeal}"
-                     data-meal-thumb="${meal.strMealThumb}"
-                     data-meal-area="${meal.strArea}"
-                     style="cursor: pointer;">
-                    <img src="${meal.strMealThumb}" 
-                         class="card-img-top rounded" 
-                         alt="${meal.strMeal}"
-                         style="height: 180px; object-fit: cover;">
-                    <div class="card-body p-2">
-                        <p class="card-text fw-semibold mb-0">${meal.strMeal}</p>
-                        ${showArea && meal.strArea ? `<small class="text-muted">${meal.strArea}</small>` : ''}
-                    </div>
-                </div>
+    // ========== COUNTRIES ==========
+    // Built from the recipes themselves, so a country only appears when it has something to show
+    function renderCountries() {
+        const visible = showAllCountries
+            ? [...countries].sort((a, b) => a.name.localeCompare(b.name))
+            : countries.slice(0, COUNTRIES_SHOWN);
+
+        areas.innerHTML = visible.map(country => `
+            <div class="col-6 col-md-4 col-lg-2">
+                <button type="button" class="country-tile" data-country="${escapeHtml(country.name)}">
+                    ${Recipes.flag(country.name)}
+                    <span class="fw-semibold">${escapeHtml(country.name)}</span>
+                    <small class="text-muted">${plural(country.count, 'recipe')}</small>
+                </button>
             </div>
-        `;
+        `).join('') || statusMessage('Every recipe uses something on your blocked list.');
+
+        allAreasBtn.classList.toggle('hidden', countries.length <= COUNTRIES_SHOWN);
+        allAreasBtn.textContent = showAllCountries ? 'Show fewer countries' : `Show all ${countries.length} countries`;
+        allAreasBtn.setAttribute('aria-expanded', String(showAllCountries));
     }
 
-    // ------------------------------------------------
-    // SINGLE CLICK HANDLER - No duplicate listeners
-    // ------------------------------------------------
-    function setupMealCardListeners() {
-        console.log('Setting up meal card listeners');
-
-        // Remove any existing listeners first
-        document.querySelectorAll('.clickable-meal-card').forEach(card => {
-            const newCard = card.cloneNode(true);
-            card.parentNode.replaceChild(newCard, card);
+    function showCountry(name) {
+        const meals = recipes.filter(recipe => recipe.country === name);
+        areas.querySelectorAll('.country-tile').forEach(tile => {
+            tile.setAttribute('aria-pressed', String(tile.dataset.country === name));
         });
 
-        // Add fresh listeners
-        document.addEventListener('click', function (event) {
-            const card = event.target.closest('.clickable-meal-card');
-            if (card) {
-                event.preventDefault();
-                event.stopPropagation();
-
-                const mealId = card.getAttribute('data-meal-id');
-                const mealName = card.getAttribute('data-meal-name');
-                const mealThumb = card.getAttribute('data-meal-thumb');
-                const mealArea = card.getAttribute('data-meal-area');
-
-                console.log('Meal card clicked:', mealName, mealId);
-
-                if (mealId) {
-                    // Store meal data for detail page
-                    localStorage.setItem('selectedMeal', JSON.stringify({
-                        id: mealId,
-                        name: mealName,
-                        imageUrl: mealThumb,
-                        area: mealArea,
-                        source: 'themealdb'
-                    }));
-
-                    // Navigate with from parameter
-                    window.location.href = `mealdetail.html?id=${mealId}&source=themealdb&from=home`;
-                }
-            }
-        });
+        countryTitle.textContent = `Meals from ${name}`;
+        countryMeals.innerHTML = meals.slice(0, CARDS_SHOWN).map(meal => recipeCard(meal, 'home')).join('');
+        countryLink.href = `discovery.html?country=${encodeURIComponent(name)}`;
+        countryLink.textContent = `See all ${meals.length} recipes`;
+        countryLink.classList.toggle('hidden', meals.length <= CARDS_SHOWN);
+        countrySection.classList.remove('hidden');
+        countrySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        countryTitle.focus({ preventScroll: true });
     }
 
-    // ------------------------------------------------
-    // FIXED — Filter meals by origin (AREA)
-    // ------------------------------------------------
-    async function filterByOrigin(areaName) {
-        console.log("Filtering meals for area:", areaName);
-
-        const trendingContainer = document.getElementById('trending-meals');
-
-        // Show loading spinner
-        showLoadingSpinner('trending-meals', `Loading ${areaName} meals...`);
-
-        try {
-            const res = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(areaName)}`);
-            const data = await res.json();
-
-            trendingContainer.innerHTML = "";
-
-            if (!data.meals) {
-                trendingContainer.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <div class="alert alert-warning">
-                            <i class="bi bi-emoji-frown"></i>
-                            <h5 class="mt-2">No meals found</h5>
-                            <p>No ${areaName} meals available at the moment.</p>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            // Get detailed info for each meal
-            const detailedMeals = [];
-            const maxMeals = Math.min(data.meals.length, 9); // Limit to 9 meals
-
-            // Show progress indicator
-            if (maxMeals > 0) {
-                trendingContainer.innerHTML = `
-                    <div class="col-12 text-center py-4">
-                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                        <p class="text-muted mt-2">Loading ${maxMeals} ${areaName} meals...</p>
-                        <div class="progress mt-2" style="height: 5px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
-                                style="width: 0%" id="loadingProgress"></div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            for (let i = 0; i < maxMeals; i++) {
-                try {
-                    // Update progress bar
-                    const progress = Math.round((i + 1) / maxMeals * 100);
-                    const progressBar = document.getElementById('loadingProgress');
-                    if (progressBar) {
-                        progressBar.style.width = `${progress}%`;
-                    }
-
-                    const detailRes = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${data.meals[i].idMeal}`);
-                    const detailData = await detailRes.json();
-
-                    if (detailData.meals && detailData.meals[0]) {
-                        // Filter out banned ingredients
-                        if (!recipeUsesBannedIngredient(detailData.meals[0])) {
-                            detailedMeals.push(detailData.meals[0]);
-                        }
-                    }
-                } catch (err) {
-                    console.error('Error fetching meal details:', err);
-                }
-
-                // Add slight delay to avoid rate limiting
-                if (i < maxMeals - 1) {
-                    await new Promise(resolve => setTimeout(resolve, 100));
-                }
-            }
-
-            // Clear container and display results
-            trendingContainer.innerHTML = "";
-
-            if (detailedMeals.length === 0) {
-                trendingContainer.innerHTML = `
-                    <div class="col-12 text-center py-5">
-                        <div class="alert alert-warning">
-                            <i class="bi bi-shield-slash"></i>
-                            <h5 class="mt-2">No meals available</h5>
-                            <p>All ${areaName} meals contain ingredients you've banned.</p>
-                            <button class="btn btn-sm btn-outline-warning mt-2" onclick="filterByOrigin('${areaName}')">
-                                Try again
-                            </button>
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            // Display filtered meals
-            detailedMeals.forEach(meal => {
-                trendingContainer.innerHTML += createMealCard(meal, false);
-            });
-
-            // Setup listeners after a short delay
-            setTimeout(() => setupMealCardListeners(), 50);
-
-        } catch (err) {
-            console.error(err);
-            trendingContainer.innerHTML = `
-                <div class="col-12 text-center py-5">
-                    <div class="alert alert-danger">
-                        <i class="bi bi-exclamation-triangle"></i>
-                        <h5 class="mt-2">Failed to load meals</h5>
-                        <p>Error loading ${areaName} meals. Please try again.</p>
-                        <button class="btn btn-sm btn-outline-danger mt-2" onclick="filterByOrigin('${areaName}')">
-                            Retry
-                        </button>
-                    </div>
-                </div>
-            `;
+    // ========== PICKS AND NEWEST ==========
+    function randomRecipes(count) {
+        const pool = [...recipes];
+        const chosen = [];
+        while (pool.length && chosen.length < count) {
+            chosen.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
         }
+        return chosen;
     }
 
-    // ========== LOADING SPINNER FUNCTIONS ==========
-    function showLoadingSpinner(containerId, message = 'Loading meals...') {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-
-        container.innerHTML = `
-            <div class="col-12 text-center py-5">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p class="text-muted mt-2">${message}</p>
-            </div>
-        `;
+    function renderPicks() {
+        picks.innerHTML = randomRecipes(CARDS_SHOWN).map(meal => recipeCard(meal, 'home')).join('');
     }
 
-    function hideLoadingSpinner(containerId) {
-        const container = document.getElementById(containerId);
-        // Just clear the container - the calling function will populate it
-        container.innerHTML = '';
+    function renderNewest() {
+        // The service numbers recipes in the order they were added
+        const newest = [...recipes].sort((a, b) => Number(b.id) - Number(a.id));
+        recent.innerHTML = newest.slice(0, CARDS_SHOWN).map(meal => recipeCard(meal, 'home')).join('');
     }
 
-    // ------------------------------------------------
-    // FIXED — Load meal areas + make them clickable
-    // ------------------------------------------------
-    async function loadMealAreas() {
-        const container = document.getElementById("meal-areas");
-        if (!container) return;
+    // ========== LOADING ==========
+    async function load() {
+        [areas, picks, recent].forEach(box => { box.innerHTML = loadingMessage('Loading recipes...'); });
 
         try {
-            const res = await fetch("https://www.themealdb.com/api/json/v1/1/list.php?a=list");
-            const data = await res.json();
-
-            console.log("Loaded areas:", data.meals);
-
-            container.innerHTML = "";
-
-            data.meals.forEach(area => {
-                const areaName = area.strArea;
-                const flag = FLAG_MAP[areaName] || "🌍";
-
-                const col = document.createElement("div");
-                col.className = "col-6 col-md-4 col-lg-3";
-
-                col.innerHTML = `
-                    <div class="card border-0 p-3 text-center shadow-sm rounded clickable-area" 
-                         data-area="${areaName}"
-                         style="cursor: pointer;">
-                        <div style="font-size: 32px;">${flag}</div>
-                        <p class="fw-semibold mb-0">${areaName}</p>
-                    </div>
-                `;
-
-                col.addEventListener("click", () => {
-                    console.log("Clicked area:", areaName);
-                    // Update the section title
-                    const sectionTitle = document.querySelector('#trending-meals').previousElementSibling;
-                    if (sectionTitle && sectionTitle.tagName === 'H3') {
-                        sectionTitle.textContent = `Trending ${areaName} Meals`;
-                    }
-                    filterByOrigin(areaName);
-                });
-
-                container.appendChild(col);
-            });
-
-        } catch (err) {
-            console.error("Area load failed:", err);
-
-            container.innerHTML = `
-                <div class="col-12 text-center text-danger">
-                    <p>Failed to load meal origins.</p>
-                </div>
-            `;
-        }
-    }
-
-    // ------------------------------------------------
-    // Random meals (Trending)
-    // ------------------------------------------------
-    async function fetchRandomMeals(count = 10) {
-        try {
-            const meals = [];
-            const uniqueIds = new Set();
-
-            while (meals.length < count) {
-                const response = await fetch(`${API_BASE}/${API_KEY}/random.php`);
-                const data = await response.json();
-
-                if (data.meals && data.meals[0]) {
-                    const meal = data.meals[0];
-                    if (!uniqueIds.has(meal.idMeal)) {
-                        uniqueIds.add(meal.idMeal);
-                        meals.push(meal);
-                    }
-                }
-
-                if (uniqueIds.size > 20) break;
-            }
-
-            return meals.slice(0, count);
+            recipes = Ingredients.withoutBlocked(await Recipes.all());
+            countries = Recipes.countBy(recipes, 'country');
+            renderCountries();
+            renderPicks();
+            renderNewest();
+            shuffleBtn.classList.toggle('hidden', recipes.length <= CARDS_SHOWN);
         } catch (error) {
-            console.error('Error fetching random meals:', error);
-            return [];
+            console.error('Could not load recipes:', error);
+            areas.innerHTML = statusMessage(`
+                <p>We couldn't load the recipes. Check your connection and try again.</p>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="retry-btn">Try again</button>
+            `, 'warning');
+            picks.innerHTML = '';
+            recent.innerHTML = '';
+            document.getElementById('retry-btn').addEventListener('click', load);
         }
     }
 
-    async function fetchLatestMeals(count = 6) {
-        try {
-            const meals = [];
-            const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+    areas.addEventListener('click', event => {
+        const tile = event.target.closest('.country-tile');
+        if (tile) showCountry(tile.dataset.country);
+    });
 
-            for (const letter of letters) {
-                if (meals.length >= count) break;
+    allAreasBtn.addEventListener('click', () => {
+        showAllCountries = !showAllCountries;
+        renderCountries();
+    });
 
-                const response = await fetch(`${API_BASE}/${API_KEY}/search.php?f=${letter}`);
-                const data = await response.json();
+    document.getElementById('country-close').addEventListener('click', () => {
+        countrySection.classList.add('hidden');
+        areas.querySelectorAll('.country-tile').forEach(tile => tile.setAttribute('aria-pressed', 'false'));
+        areas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 
-                if (data.meals) {
-                    const newMeals = data.meals.slice(0, 2);
-                    meals.push(...newMeals);
-                }
+    shuffleBtn.addEventListener('click', renderPicks);
 
-                await new Promise(resolve => setTimeout(resolve, 300));
-            }
-
-            return shuffleArray(meals).slice(0, count);
-        } catch (error) {
-            console.error('Error fetching latest meals:', error);
-            return [];
-        }
-    }
-
-    function shuffleArray(array) {
-        const shuffled = [...array];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        return shuffled;
-    }
-
-    // ------------------------------------------------
-    // Load Trending + Recent
-    // ------------------------------------------------
-    async function loadAPIMeals() {
-        const trendingContainer = document.getElementById('trending-meals');
-        const recentContainer = document.getElementById('recent-meals');
-
-        trendingContainer.innerHTML = `
-            <div class="col-12 text-center py-4">
-                <div class="spinner-border text-primary" role="status"></div>
-                <p class="text-muted mt-2">Loading trending meals...</p>
-            </div>
-        `;
-
-        recentContainer.innerHTML = `
-            <div class="col-12 text-center py-4">
-                <div class="spinner-border text-primary" role="status"></div>
-                <p class="text-muted mt-2">Loading recent meals...</p>
-            </div>
-        `;
-
-        try {
-            const trendingMeals = await fetchRandomMeals(15);
-            const filteredTrending = trendingMeals.filter(meal => !recipeUsesBannedIngredient(meal));
-
-            trendingContainer.innerHTML = filteredTrending.slice(0, 9).map(meal =>
-                createMealCard(meal, true)
-            ).join('');
-
-            const recentMeals = await fetchLatestMeals(15);
-            const filteredRecent = recentMeals.filter(meal => !recipeUsesBannedIngredient(meal));
-
-            recentContainer.innerHTML = filteredRecent.slice(0, 9).map(meal =>
-                createMealCard(meal, true)
-            ).join('');
-
-            // Setup listeners once after everything is loaded
-            setTimeout(() => setupMealCardListeners(), 100);
-
-        } catch (error) {
-            console.error('Error loading API meals:', error);
-        }
-    }
-
-    // ------------------------------------------------
-    // STARTUP
-    // ------------------------------------------------
-    loadMealAreas();
-    loadAPIMeals();
-
-    // Setup listeners for initial page load
-    setTimeout(() => setupMealCardListeners(), 500);
+    load();
 });

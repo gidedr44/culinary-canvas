@@ -2,34 +2,40 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create &amp; Edit Meals - The Culinary Canvas</title>
-    <link rel="stylesheet" href="styles/styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create &amp; Edit Meals - The Culinary Canvas</title>
+  <meta name="description" content="Write your own recipes and keep them in your browser.">
+  <meta property="og:title" content="Create &amp; Edit Meals - The Culinary Canvas">
+  <meta property="og:description" content="Write your own recipes and keep them in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://gidedr44.github.io/culinary-canvas/images/logo.jpg">
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles/styles.css">
 </head>
 
 <body class="create-edit-body">
 
-    <header>
-        <div class="nav-left-group">
-            <div class="logo-container">
-                <img src="images/Chef.jpg" alt="Private Chef Logo" class="chef-logo">
-            </div>
-            <nav>
-                <a href="index.html">Home</a>
-                <a href="import.html">Import Meals</a>
-                <a href="discovery.html">Discover Meals</a>
-                <a href="createedit.html">Create/Edit Meals</a>
-            </nav>
-        </div>
-        <div class="right-links">
-            <a href="timer.html" class="help-link">Timer</a>
-            <a href="help.html" class="help-link">Help</a>
-        </div>
-    </header>
+  <header>
+    <div class="nav-left-group">
+      <a href="index.html" class="logo-container">
+        <img src="images/logo.jpg" alt="The Culinary Canvas" class="chef-logo" width="60" height="60">
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="discovery.html">Discover Meals</a>
+        <a href="createedit.html">Create/Edit Meals</a>
+        <a href="import.html">Import Meals</a>
+      </nav>
+    </div>
+    <div class="right-links">
+      <a href="timer.html" class="help-link">Timer</a>
+      <a href="help.html" class="help-link">Help</a>
+    </div>
+  </header>
 
     <main class="container mt-4 mb-5">
         <div class="row">
@@ -100,8 +106,7 @@
                                 <div class="mb-3">
                                     <label for="mealImage" class="form-label fw-semibold">Upload Image</label>
                                     <input class="form-control" type="file" id="mealImage" accept="image/*">
-                                    <small class="text-muted">Current image will be kept if no new image is
-                                        selected.</small>
+                                    <small class="text-muted">When editing, leave this empty to keep the current picture.</small>
                                 </div>
 
                                 <div class="mb-3">
@@ -162,27 +167,27 @@
     <!-- USER CREATED MEALS SECTION -->
     <section class="user-meals-section">
         <div class="container">
-            <h2 class="user-meals-title">All Your Meals</h2>
-            <p class="text-muted mb-4 text-center">Includes meals you created and imported</p>
+            <h2 class="user-meals-title text-center">All Your Meals</h2>
+            <p class="mb-3 text-center">Meals you created, saved or imported. They are stored in this browser only.</p>
+            <div class="text-center mb-4">
+                <button type="button" class="btn btn-outline-dark btn-sm hidden" id="backupBtn">Download a backup</button>
+            </div>
             <div id="userMealList" class="user-meals-grid">
             </div>
         </div>
     </section>
 
-    <footer class="about-section text-center py-4">
-        <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
-            class="btn btn-outline-danger px-4 py-2 fw-semibold">
-            Allergies
-        </a>
-        <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">
-            About
-        </a>
-    </footer>
+  <footer class="about-section text-center py-4">
+    <a href="https://www.foodallergy.org/living-food-allergies/food-allergy-essentials/common-allergens"
+      class="btn btn-outline-danger px-4 py-2 fw-semibold">Allergies</a>
+    <a href="about.html" class="btn btn-outline-dark px-4 py-2 fw-semibold">About</a>
+    <p class="small text-muted mt-3 mb-0">Recipes from <a href="https://www.themealdb.com">TheMealDB</a></p>
+  </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/dexie/dist/dexie.js"></script>
-    <script src="scripts/db.js"></script>
-    <script src="scripts/createedit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js"></script>
+  <script src="scripts/db.js"></script>
+  <script src="scripts/common.js"></script>
+  <script src="scripts/createedit.js"></script>
 </body>
 
 </html>
